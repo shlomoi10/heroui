@@ -39,7 +39,7 @@
   }
 
   /* Focus state */
-  &:focus-visible:not(:focus),
+  &:focus-visible:not([data-focused]),
   &[data-focus-visible="true"] {
     @apply status-focused;
 
@@ -69,7 +69,7 @@
   }
 
   .link__icon[data-default-icon="true"] {
-    @apply ml-1 pb-1.5;
+    @apply ms-1 pb-1.5;
   }
 
   /* Handle Link with Button Variants */

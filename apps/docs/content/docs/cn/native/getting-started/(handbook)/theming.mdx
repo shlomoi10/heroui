@@ -110,6 +110,10 @@ function ThemeToggle() {
       --default: oklch(0.94 0.018 230);
       --default-foreground: oklch(0.4 0.05 230);
 
+      /* Fill: translucent inset for tab tracks and secondary fields */
+      --fill: color-mix(in oklab, var(--foreground) 4.5%, transparent);
+      --fill-hover: color-mix(in oklab, var(--foreground) 7%, transparent);
+
       /* Accent */
       --accent: oklch(0.6 0.2 230);
       --accent-foreground: oklch(0.98 0.005 230);
@@ -141,15 +145,11 @@ function ThemeToggle() {
       --link: oklch(0.62 0.17 230);
 
       /* Shadows */
-      --surface-shadow:
-        0 2px 4px 0 rgba(0, 0, 0, 0.04), 0 1px 2px 0 rgba(0, 0, 0, 0.06),
-        0 0 1px 0 rgba(0, 0, 0, 0.06);
+      --surface-shadow: 0 0 0 1px rgba(0, 0, 0, 0.04), 0 1px 2px 0 rgba(0, 0, 0, 0.04);
       --overlay-shadow:
         0 2px 8px 0 rgba(0, 0, 0, 0.02), 0 -6px 12px 0 rgba(0, 0, 0, 0.01),
         0 14px 28px 0 rgba(0, 0, 0, 0.03);
-      --field-shadow:
-        0 2px 4px 0 rgba(0, 0, 0, 0.04), 0 1px 2px 0 rgba(0, 0, 0, 0.06),
-        0 0 1px 0 rgba(0, 0, 0, 0.06);
+      --field-shadow: 0 0 0 1px rgba(0, 0, 0, 0.04), 0 1px 2px 0 rgba(0, 0, 0, 0.04);
     }
 
     @variant ocean-dark {
@@ -176,6 +176,10 @@ function ThemeToggle() {
 
       --default: oklch(0.25 0.05 230);
       --default-foreground: oklch(0.88 0.018 230);
+
+      /* Fill: translucent inset for tab tracks and secondary fields */
+      --fill: color-mix(in oklab, var(--foreground) 9%, transparent);
+      --fill-hover: color-mix(in oklab, var(--foreground) 12%, transparent);
 
       /* Accent */
       --accent: oklch(0.72 0.21 230);
@@ -208,9 +212,9 @@ function ThemeToggle() {
       --link: oklch(0.75 0.18 230);
 
       /* Shadows */
-      --surface-shadow: 0 0 0 0 transparent inset; /* No shadow on dark mode */
+      --surface-shadow: 0 0 0 1px rgba(255, 255, 255, 0.14), 0 1px 2px 0 rgba(0, 0, 0, 0.4);
       --overlay-shadow: 0 0 1px 0 rgba(255, 255, 255, 0.3) inset;
-      --field-shadow: 0 0 0 0 transparent inset; /* Transparent shadow to allow ring utilities to work */
+      --field-shadow: 0 0 0 1px rgba(255, 255, 255, 0.14), 0 1px 2px 0 rgba(0, 0, 0, 0.4);
     }
   }
 }
@@ -326,6 +330,7 @@ export default function App() {
   --font-normal: 'YourFont-400Regular';
   --font-medium: 'YourFont-500Medium';
   --font-semibold: 'YourFont-600SemiBold';
+  --font-bold: 'YourFont-700Bold';
 }
 ```
 
@@ -333,13 +338,22 @@ export default function App() {
 
 所有 HeroUI Native 组件会自动使用这些字体变量，以保持排版一致。
 
+### 字重如何解析
+
+组件通过 `font-normal`、`font-medium`、`font-semibold` 与 `font-bold` 工具类请求字重，而它们的解析方式取决于你是否定义了上述变量：
+
+- **已定义自定义字体**：字重会选择对应的字体族，因此 `--font-semibold` 必须指向本身就是 semibold 的字面。此时不会应用数值化的 `font-weight`，因为将数值字重与单一字重的字面搭配会让 iOS 选中该字体族中最粗的字面。
+- **未定义自定义字体**：同一字重会对系统字体应用数值化的 `font-weight`。
+
+**只要定义了其中任意一个变量，就请定义全部四个。** 这两种模式是按字重分别解析的，因此没有对应变量的字重会回退到平台字体上的数值字重，而其他字重仍使用你的自定义字体族。除了混用字体之外，这种组合还可能让 iOS 使用你字体族中最粗的字面来渲染文本，因为将数值字重与单一字重的字面搭配，正是 iOS 解析错误的情形。
+
 ## 变量参考
 
 HeroUI 定义三类变量：
 
-1. **基础变量** — 如 `--white`、`--black` 等不随主题切换的值
-2. **主题变量** — 随明暗主题切换的颜色
-3. **计算变量** — 自动生成的按压态（hover）与尺寸变体等
+1. **基础变量**：如 `--white`、`--black` 等不随主题切换的值
+2. **主题变量**：随明暗主题切换的颜色
+3. **计算变量**：自动生成的按压态（hover）与尺寸变体等
 
 完整参考：[颜色文档](/docs/native/getting-started/colors)、[默认主题变量](https://github.com/heroui-inc/heroui-native/blob/main/src/styles/variables.css)、[共享主题工具](https://github.com/heroui-inc/heroui-native/blob/main/src/styles/theme.css)
 
@@ -424,6 +438,10 @@ HeroUI 定义三类变量：
   --color-field-border-hover: color-mix(in oklab, var(--field-border, var(--border)) 88%, var(--field-foreground, var(--foreground)) 10%);
   --color-field-border-focus: color-mix(in oklab, var(--field-border, var(--border)) 74%, var(--field-foreground, var(--foreground)) 22%);
 
+  /* Fill Colors */
+  --color-fill: var(--fill);
+  --color-fill-hover: var(--fill-hover);
+
   /* Soft Colors */
   --color-accent-soft: color-mix(in oklab, var(--accent) 15%, transparent);
   --color-accent-soft-foreground: var(--accent);
@@ -467,6 +485,8 @@ HeroUI 定义三类变量：
 
 表单控件依赖 `--field-*` 变量及其计算出的 hover/focus 变体。在主题中调整它们即可重塑输入框、复选框、单选与 OTP 等，而不会影响按钮、卡片等 Surface 组件的观感。
 
+Input 与 InputOTP 的 `secondary` 变体（以及基于 Input 的字段，如 TextArea 与 SearchField）和 Tabs 轨道则使用 `--fill`：即低透明度的 `--foreground`。由于它是半透明的，在 `--background` 上与卡片内都能保持相同的对比度，因此同一个变体可以在两处通用。覆盖 `--fill` 与 `--fill-hover` 即可让这些内嵌区域更明显或更柔和。与其他主题变量一样，自定义主题必须同时定义这两个变量。
+
 ## 鲜亮配色
 
 默认情况下，HeroUI Native 使用可读性更好的柔和前景色，即将语义色与前景色按比例混合，以在 soft 背景上获得更佳对比度。如果你偏好饱和度更高、更鲜亮的柔和前景色，可以在引入基础样式之后，额外导入可选的 `heroui-native/styles/vibrant` 样式：
@@ -477,7 +497,7 @@ HeroUI 定义三类变量：
 @import "heroui-native/styles/vibrant"; /* [!code highlight] */
 ```
 
-这会将所有 `*-soft-foreground` 变量（accent、success、warning、danger）切换为「语义色 92% + 前景色 8%」的混合配方——更贴近原始色调，但仍带有轻微的对比度增强。[Alert](/docs/native/components/alert)、[Avatar](/docs/native/components/avatar)、[Button](/docs/native/components/button)、[Chip](/docs/native/components/chip)、[Toast](/docs/native/components/toast) 等组件会自动在其 soft 变体上使用新的柔和前景色——无需修改任何组件属性。
+这会将所有 `*-soft-foreground` 变量（accent、success、warning、danger）切换为「语义色 92% + 前景色 8%」的混合配方（更贴近原始色调，但仍带有轻微的对比度增强。[Alert](/docs/native/components/alert)、[Avatar](/docs/native/components/avatar)、[Button](/docs/native/components/button)、[Chip](/docs/native/components/chip)、[Toast](/docs/native/components/toast) 等组件会自动在其 soft 变体上使用新的柔和前景色）无需修改任何组件属性。
 
 | 模式 | 可读性优先（默认） | 鲜亮 |
 |------|----------------------|---------|

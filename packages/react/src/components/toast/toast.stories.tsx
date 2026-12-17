@@ -6,8 +6,10 @@ import {Icon} from "@iconify/react";
 import React from "react";
 
 import {Button} from "../button";
+import {Modal} from "../modal";
 
 import {
+  DEFAULT_TOAST_TIMEOUT,
   Toast,
   ToastContent,
   ToastDescription,
@@ -45,8 +47,6 @@ const meta: Meta<ToastStoryProps> = {
 
 export default meta;
 
-const noop = () => {};
-
 const Template = () => {
   return (
     <div className="flex h-full max-w-xl flex-col items-center justify-center">
@@ -57,10 +57,10 @@ const Template = () => {
           size="sm"
           variant="tertiary"
           onPress={() => {
-            toast("You have been invited to join a team", {
+            const id = toast("You have been invited to join a team", {
               actionProps: {
                 children: "Dismiss",
-                onPress: () => toast.clear(),
+                onPress: () => toast.close(id),
                 variant: "tertiary",
               },
               description: "Bob sent you an invitation to join HeroUI team",
@@ -74,12 +74,12 @@ const Template = () => {
         <Button
           size="sm"
           variant="secondary"
-          onPress={() =>
-            toast.info("You have 2 credits left", {
-              actionProps: {children: "Upgrade", onPress: noop},
+          onPress={() => {
+            const id = toast.info("You have 2 credits left", {
+              actionProps: {children: "Upgrade", onPress: () => toast.close(id)},
               description: "Get a paid plan for more credits",
-            })
-          }
+            });
+          }}
         >
           Accent toast
         </Button>
@@ -87,16 +87,16 @@ const Template = () => {
           className="text-success"
           size="sm"
           variant="tertiary"
-          onPress={() =>
-            toast.success("You have upgraded your plan", {
+          onPress={() => {
+            const id = toast.success("You have upgraded your plan", {
               actionProps: {
                 children: "Billing",
                 className: "bg-success text-success-foreground",
-                onPress: noop,
+                onPress: () => toast.close(id),
               },
               description: "You can continue using HeroUI Chat",
-            })
-          }
+            });
+          }}
         >
           Success toast
         </Button>
@@ -104,30 +104,30 @@ const Template = () => {
           className="text-warning"
           size="sm"
           variant="tertiary"
-          onPress={() =>
-            toast.warning("You have no credits left", {
+          onPress={() => {
+            const id = toast.warning("You have no credits left", {
               actionProps: {
                 children: "Upgrade",
                 className: "bg-warning text-warning-foreground",
-                onPress: noop,
+                onPress: () => toast.close(id),
               },
               description: "Upgrade to a paid plan to continue",
-            })
-          }
+            });
+          }}
         >
           Warning toast
         </Button>
         <Button
           size="sm"
           variant="danger-soft"
-          onPress={() =>
-            toast.danger("Storage is full", {
-              actionProps: {children: "Remove", onPress: noop, variant: "danger"},
+          onPress={() => {
+            const id = toast.danger("Storage is full", {
+              actionProps: {children: "Remove", onPress: () => toast.close(id), variant: "danger"},
               description:
                 "Remove files to release space. Adding more text to demonstrate longer content display",
               indicator: <Icon icon="gravity-ui:hard-drive" />,
-            })
-          }
+            });
+          }}
         >
           Danger toast
         </Button>
@@ -161,7 +161,12 @@ const PlacementsTemplate = () => {
     <div className="flex h-full flex-col items-center justify-center gap-6">
       {/* Render a ToastProvider for each placement */}
       {placements.map((p) => (
-        <Toast.Provider key={p} placement={p} queue={placementQueues[p]} />
+        <Toast.Provider
+          key={p}
+          aria-label={`${p} notifications`}
+          placement={p}
+          queue={placementQueues[p]}
+        />
       ))}
       <div className="flex max-w-xs flex-wrap justify-center gap-2">
         {placements.map((p) => (
@@ -176,6 +181,50 @@ const PlacementsTemplate = () => {
 
 export const Placements = {
   render: PlacementsTemplate,
+};
+
+// Expanded - Keep the stack open at natural height
+const expandedQueue = new ToastQueue();
+
+const ExpandedTemplate = () => {
+  return (
+    <div className="flex h-full max-w-xl flex-col items-center justify-center">
+      <Toast.Provider
+        isExpanded
+        aria-label="Expanded notifications"
+        placement="bottom"
+        queue={expandedQueue}
+      />
+      <Button
+        size="sm"
+        variant="secondary"
+        onPress={() => {
+          expandedQueue.add({
+            title: "Simple message",
+            variant: "default",
+          });
+          setTimeout(() => {
+            expandedQueue.add({
+              title: "Operation completed",
+              variant: "success",
+            });
+          }, 400);
+          setTimeout(() => {
+            expandedQueue.add({
+              title: "New update available",
+              variant: "accent",
+            });
+          }, 800);
+        }}
+      >
+        Show 3 toasts
+      </Button>
+    </div>
+  );
+};
+
+export const Expanded = {
+  render: ExpandedTemplate,
 };
 
 // Simple Toast - Title only, minimal examples
@@ -350,9 +399,10 @@ const LoadingStateTemplate = () => {
             });
 
             setTimeout(() => {
-              toast.close(loadingId);
-              toast.success("File uploaded", {
+              toast.update(loadingId, "File uploaded", {
                 description: "Your file has been uploaded successfully",
+                timeout: DEFAULT_TOAST_TIMEOUT,
+                variant: "success",
               });
             }, 3000);
           }}
@@ -369,9 +419,10 @@ const LoadingStateTemplate = () => {
             });
 
             setTimeout(() => {
-              toast.close(loadingId);
-              toast.success("Payment processed", {
+              toast.update(loadingId, "Payment processed", {
                 description: "Your payment has been processed successfully",
+                timeout: DEFAULT_TOAST_TIMEOUT,
+                variant: "success",
               });
             }, 2500);
           }}
@@ -388,9 +439,10 @@ const LoadingStateTemplate = () => {
             });
 
             setTimeout(() => {
-              toast.close(loadingId);
-              toast.danger("Failed to save", {
+              toast.update(loadingId, "Failed to save", {
                 description: "Please try again",
+                timeout: DEFAULT_TOAST_TIMEOUT,
+                variant: "danger",
               });
             }, 2000);
           }}
@@ -511,7 +563,7 @@ const WithCallbacksTemplate = () => {
               >
                 <div className="flex-1">
                   <span className="font-medium">{item.message}</span>
-                  <span className="ml-2 text-xs text-muted">({item.time})</span>
+                  <span className="ms-2 text-xs text-muted">({item.time})</span>
                 </div>
                 <div className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-success/10 text-success">
                   <svg
@@ -556,7 +608,7 @@ const CustomToastTemplate = () => {
               <ToastContent>
                 <div className="flex items-center gap-2">
                   <ToastIndicator className="text-accent" variant={content.variant} />
-                  <div className="flex flex-col pr-6">
+                  <div className="flex flex-col pe-6">
                     {content.title ? (
                       <ToastTitle className="text-accent">{content.title}</ToastTitle>
                     ) : null}
@@ -566,7 +618,7 @@ const CustomToastTemplate = () => {
                   </div>
                 </div>
               </ToastContent>
-              <Toast.CloseButton className="absolute top-1/2 right-2 -translate-y-1/2 border-none bg-transparent opacity-100 [&>svg]:size-4" />
+              <Toast.CloseButton className="absolute end-2 top-1/2 -translate-y-1/2 border-none bg-transparent opacity-100 [&>svg]:size-4" />
             </Toast>
           );
         }}
@@ -601,7 +653,11 @@ const CustomQueueTemplate = () => {
   return (
     <div className="flex h-full max-w-4xl items-center justify-center gap-4">
       {/* Notification Queue */}
-      <Toast.Provider placement="bottom" queue={notificationQueue} />
+      <Toast.Provider
+        aria-label="General notifications"
+        placement="bottom"
+        queue={notificationQueue}
+      />
       <div className="flex justify-center gap-2">
         <Button
           size="sm"
@@ -619,7 +675,7 @@ const CustomQueueTemplate = () => {
       </div>
 
       {/* Error Queue */}
-      <Toast.Provider placement="top" queue={errorQueue} />
+      <Toast.Provider aria-label="Error notifications" placement="top" queue={errorQueue} />
       <div className="flex justify-center gap-2">
         <Button
           size="sm"
@@ -637,7 +693,11 @@ const CustomQueueTemplate = () => {
       </div>
 
       {/* Success Queue */}
-      <Toast.Provider placement="bottom end" queue={successQueue} />
+      <Toast.Provider
+        aria-label="Success notifications"
+        placement="bottom end"
+        queue={successQueue}
+      />
       <div className="flex justify-center gap-2">
         <Button
           className="text-success"
@@ -660,4 +720,51 @@ const CustomQueueTemplate = () => {
 
 export const CustomQueue = {
   render: CustomQueueTemplate,
+};
+
+// Toast in Modal - toasts stay visible above a full-screen overlay (modal)
+const ToastInModalTemplate = () => {
+  return (
+    <div className="flex h-full flex-col items-center justify-center">
+      <Toast.Provider placement="bottom" />
+      <Modal>
+        <Button size="sm" variant="secondary">
+          Open modal
+        </Button>
+        <Modal.Backdrop>
+          <Modal.Container>
+            <Modal.Dialog className="sm:max-w-90">
+              <Modal.CloseTrigger />
+              <Modal.Header>
+                <Modal.Icon className="bg-default text-foreground">
+                  <Icon className="size-5" icon="gravity-ui:bell" />
+                </Modal.Icon>
+                <Modal.Heading>Notifications</Modal.Heading>
+              </Modal.Header>
+              <Modal.Body>
+                <p>Trigger a toast from inside the modal to see it render above the backdrop.</p>
+              </Modal.Body>
+              <Modal.Footer>
+                <Button
+                  className="w-full"
+                  variant="secondary"
+                  onPress={() =>
+                    toast.success("Settings saved", {
+                      description: "Your changes have been applied",
+                    })
+                  }
+                >
+                  Show toast
+                </Button>
+              </Modal.Footer>
+            </Modal.Dialog>
+          </Modal.Container>
+        </Modal.Backdrop>
+      </Modal>
+    </div>
+  );
+};
+
+export const ToastInModal = {
+  render: ToastInModalTemplate,
 };

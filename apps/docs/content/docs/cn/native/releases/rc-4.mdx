@@ -68,7 +68,7 @@ RC 4 引入用于嵌套可展开菜单的 SubMenu 复合组件，配套弹簧动
 
 **方式二：点击链接**
 
-**[📱 在 Expo Go 中打开演示应用](https://link.heroui.com/native-demo)**
+**[<InlineIcon icon="smartphone" className="text-current" /> 在 Expo Go 中打开演示应用](https://link.heroui.com/native-demo)**
 
 若设备已安装 Expo Go，将自动在其中打开应用。
 
@@ -189,7 +189,7 @@ export function MenuWithSubMenu() {
 
 **相关 PR：** [#327](https://github.com/heroui-inc/heroui-native/pull/327)
 
-## ⚠️ 破坏性变更
+## 破坏性变更
 
 ### Chip 组件尺寸
 
@@ -200,10 +200,10 @@ export function MenuWithSubMenu() {
 若自定义样式依赖此前的 `h-5`/`h-6`/`h-7` 高度，请改为新的内边距方案：
 
 ```tsx
-// 之前 — 固定高度
+// 之前：固定高度
 // Chip 使用 h-5（sm）、h-6（md）、h-7（lg）
 
-// 之后 — 基于内边距
+// 之后：基于内边距
 // Chip 使用 py-0.5（sm）、py-[3px]（md）、py-1（lg）
 // 圆角更新：rounded-xl → rounded-2xl / rounded-3xl
 ```
@@ -212,8 +212,8 @@ export function MenuWithSubMenu() {
 
 以下文档页面已随本版本更新：
 
-- [Menu](/docs/native/components/menu) — SubMenu 文档：结构分解、用法示例、完整 API 参考及 `useSubMenu` 钩子说明
-- [Slider](/docs/native/components/slider) — 更新 Output 文档：基于插槽的样式与 `textProps`
+- [Menu](/docs/native/components/menu)：SubMenu 文档：结构分解、用法示例、完整 API 参考及 `useSubMenu` 钩子说明
+- [Slider](/docs/native/components/slider)：更新 Output 文档：基于插槽的样式与 `textProps`
 
 ## 链接
 

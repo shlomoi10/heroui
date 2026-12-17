@@ -9,19 +9,13 @@ links:
   figma: true
 ---
 
-## 引入
-
-```tsx
-import { Link } from '@heroui/react';
-```
-
-### 用法
+## 用法
 
 <ComponentPreview
   name="link-basic"
 />
 
-### 组件结构
+## 组件结构
 
 导入 Link 组件后，可通过点语法访问所有子部分。
 
@@ -36,11 +30,7 @@ export default () => (
 );
 ```
 
-### 自定义图标
-
-<ComponentPreview
-  name="link-custom-icon"
-/>
+## 示例
 
 ### 图标位置
 
@@ -57,26 +47,26 @@ Link 默认在悬浮时显示下划线。可使用 Tailwind CSS 的 text-decorat
 />
 
 **文本装饰线：**
-- `underline` — 始终显示下划线
-- `no-underline` — 移除下划线
-- 默认 `Link` 样式 — 下划线在悬浮时显示
+- `underline`：始终显示下划线
+- `no-underline`：移除下划线
+- 默认 `Link` 样式：下划线在悬浮时显示
 
 **文本装饰色：**
-- `decoration-primary`、`decoration-secondary` 等 — 使用主题色设置下划线颜色
-- `decoration-muted/50` — 使用透明度修饰符实现半透明下划线
+- `decoration-accent`、`decoration-muted` 等：使用主题色设置下划线颜色
+- `decoration-muted/50`：使用透明度修饰符实现半透明下划线
 
 **文本装饰样式：**
-- `decoration-solid` — 实线（默认）
-- `decoration-double` — 双线
-- `decoration-dotted` — 点线
-- `decoration-dashed` — 虚线
-- `decoration-wavy` — 波浪线
+- `decoration-solid`：实线（默认）
+- `decoration-double`：双线
+- `decoration-dotted`：点线
+- `decoration-dashed`：虚线
+- `decoration-wavy`：波浪线
 
 **文本装饰粗细：**
-- `decoration-1`、`decoration-2`、`decoration-4` 等 — 控制下划线粗细
+- `decoration-1`、`decoration-2`、`decoration-4` 等：控制下划线粗细
 
 **下划线偏移：**
-- `underline-offset-1`、`underline-offset-2`、`underline-offset-4` 等 — 调整文本与下划线间距
+- `underline-offset-1`、`underline-offset-2`、`underline-offset-4` 等：调整文本与下划线间距
 
 更多说明见 Tailwind CSS 文档：
 - [text-decoration-line](https://tailwindcss.com/docs/text-decoration-line)
@@ -85,60 +75,51 @@ Link 默认在悬浮时显示下划线。可使用 Tailwind CSS 的 text-decorat
 - [text-decoration-thickness](https://tailwindcss.com/docs/text-decoration-thickness)
 - [text-underline-offset](https://tailwindcss.com/docs/text-underline-offset)
 
-
 可用的 BEM 类：
 - 基础：`link`
 - 图标：`link__icon`
 
-<RelatedComponents component="link" />
-
-### 自定义渲染函数
+### 自定义图标
 
 <ComponentPreview
-  name="link-custom-render-function"
+  name="link-custom-icon"
 />
 
-## 样式
+### 渲染函数
 
-### 传入 Tailwind CSS 类
+<ComponentPreview
+  name="link-render-function"
+/>
 
-```tsx
-import { Link } from '@heroui/react';
+## 自定义样式
 
-function CustomLink() {
-  return (
-    <Link
-      href="#"
-      className="text-lg font-bold text-accent hover:text-accent/80"
-    >
-      Custom styled link
-    </Link>
-  );
-}
-```
+### Tailwind CSS
 
-### 自定义组件类
+<ComponentPreview name="link-custom-styles" />
 
-要自定义 Link 的组件类，可使用 `@layer components` 指令。
-<br/>[了解更多](https://tailwindcss.com/docs/adding-custom-styles#adding-component-classes)。
+### 全局 CSS
+
+若要自定义组件类，可使用 `@layer components` 指令。[了解更多](https://tailwindcss.com/docs/adding-custom-styles#adding-component-classes)。
 
 ```css
 @layer components {
   .link {
-    @apply font-semibold;
+    @apply font-semibold no-underline hover:underline;
   }
 }
 ```
 
-HeroUI 遵循 [BEM](https://getbem.com/) 方法论，确保组件变体与状态可复用且易于自定义。
+## 样式参考
+
+HeroUI 遵循 [BEM](https://bem.info/en/methodology/) 方法论，确保组件变体与状态可复用且易于自定义。
 
 ### CSS 类
 
 Link 使用以下 CSS 类（[查看源码样式](https://github.com/heroui-inc/heroui/blob/v3/packages/styles/components/link.css)）：
 
-#### 基础类
-- `.link` — 链接基础样式
-- `.link__icon` — 链接图标样式
+#### 基础类 [!toc]
+- `.link`：链接基础样式
+- `.link__icon`：链接图标样式
 
 ### 交互状态
 
@@ -151,8 +132,7 @@ Link 使用以下 CSS 类（[查看源码样式](https://github.com/heroui-inc/h
 
 ## API 参考
 
-### Link Props
-
+### Link
 | Prop | 类型 | 默认值 | 描述 |
 |------|------|--------|------|
 | `href` | `string` | - | 锚点的目标 URL |
@@ -166,8 +146,7 @@ Link 使用以下 CSS 类（[查看源码样式](https://github.com/heroui-inc/h
 | `autoFocus` | `boolean` | - | 元素挂载时是否应获得焦点 |
 | `render` | `DOMRenderFunction<keyof React.JSX.IntrinsicElements, LinkRenderProps>` | - | 使用自定义渲染函数覆盖默认 DOM 元素。 |
 
-### Link.Icon Props
-
+### Link.Icon
 | Prop | 类型 | 默认值 | 描述 |
 |------|------|--------|------|
 | `children` | `React.ReactNode` | - | 自定义图标元素；省略时使用内置箭头图标 |
@@ -198,7 +177,7 @@ export default function Demo() {
 
 ### 直接应用类
 
-由于 HeroUI 使用 [BEM](https://getbem.com/) 类，你可以将 Link 样式直接应用到任意链接元素：
+由于 HeroUI 使用 [BEM](https://bem.info/en/methodology/) 类，你可以将 Link 样式直接应用到任意链接元素：
 
 ```tsx
 import NextLink from 'next/link';
@@ -215,10 +194,14 @@ export default function Demo() {
 // 或使用原生 <a>
 export default function NativeLink() {
   return (
-    <a href="/about" className="link underline decoration-primary underline-offset-4">
+    <a href="/about" className="link underline decoration-accent underline-offset-4">
       About Page
       <Link.Icon className="link__icon" />
     </a>
   );
 }
 ```
+
+## 相关组件
+
+<RelatedComponents component="link" />

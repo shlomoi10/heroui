@@ -12,7 +12,6 @@ import type {
 
 import {calendarVariants} from "@heroui/styles";
 import {CalendarDate, DateFormatter, createCalendar} from "@internationalized/date";
-import {useControlledState} from "@react-stately/utils";
 import React, {createContext, use} from "react";
 import {Button as ButtonPrimitive} from "react-aria-components/Button";
 import {
@@ -28,8 +27,9 @@ import {useLocale} from "react-aria-components/I18nProvider";
 import {cx} from "tailwind-variants";
 
 import {getGregorianYearOffset} from "../../utils/calendar";
-import {composeSlotClassName, composeTwRenderProps} from "../../utils/compose";
+import {composeSlotClassName, useResolvedClassName} from "../../utils/compose";
 import {dom} from "../../utils/dom";
+import {useControlledState} from "../../utils/use-controlled-state";
 import {YearPickerContext} from "../calendar-year-picker/year-picker-context";
 import {IconChevronLeft, IconChevronRight} from "../icons";
 
@@ -53,6 +53,38 @@ interface CalendarContext {
 }
 
 const CalendarContext = createContext<CalendarContext>({});
+
+interface CalendarContextProviderProps {
+  children: ReactNode;
+  dayViewBase?: Pick<CalendarDayViewContext, "days" | "firstDayOfWeek">;
+  slots: ReturnType<typeof calendarVariants>;
+  timeZone: string;
+  visibleRange: {end: DateValue; start: DateValue};
+}
+
+/**
+ * Provides CalendarContext from inside the Calendar render prop, where hooks
+ * cannot be called directly.
+ */
+const CalendarContextProvider = ({
+  children,
+  dayViewBase,
+  slots,
+  timeZone,
+  visibleRange,
+}: CalendarContextProviderProps) => {
+  // React Aria rebuilds visibleRange on every render, but the start/end dates it
+  // holds are stable, so keying off those keeps the value stable in day view too.
+  // Outside day view this collapses to undefined, which is stable either way.
+  const {end, start} = visibleRange;
+  const dayView = React.useMemo(
+    () => (dayViewBase ? {...dayViewBase, timeZone, visibleRange: {end, start}} : undefined),
+    [dayViewBase, timeZone, end, start],
+  );
+  const value = React.useMemo<CalendarContext>(() => ({dayView, slots}), [dayView, slots]);
+
+  return <CalendarContext value={value}>{children}</CalendarContext>;
+};
 
 /* -------------------------------------------------------------------------------------------------
 | * Calendar Root
@@ -100,22 +132,36 @@ function CalendarRoot<T extends DateValue = DateValue, M extends CalendarSelecti
     () => getGregorianYearOffset(calendarProp.identifier),
     [calendarProp.identifier],
   );
-  const minValue =
-    minValueProp ??
-    (new CalendarDate(calendarProp, 1900 + gregorianYearOffset, 1, 1) as unknown as T);
-  const maxValue =
-    maxValueProp ??
-    (new CalendarDate(calendarProp, 2099 + gregorianYearOffset, 12, 31) as unknown as T);
+  // React Aria memoizes calendar state against minValue/maxValue identity, so
+  // these bounds must be stable across renders.
+  const minValue = React.useMemo(
+    () =>
+      minValueProp ??
+      (new CalendarDate(calendarProp, 1900 + gregorianYearOffset, 1, 1) as unknown as T),
+    [minValueProp, calendarProp, gregorianYearOffset],
+  );
+  const maxValue = React.useMemo(
+    () =>
+      maxValueProp ??
+      (new CalendarDate(calendarProp, 2099 + gregorianYearOffset, 12, 31) as unknown as T),
+    [maxValueProp, calendarProp, gregorianYearOffset],
+  );
+  const dayViewBase = React.useMemo(
+    () => (isDayView && visibleDays != null ? {days: visibleDays, firstDayOfWeek} : undefined),
+    [isDayView, visibleDays, firstDayOfWeek],
+  );
+  const yearPickerContext = React.useMemo(
+    () => ({
+      calendarGridSlot: "calendar-grid" as const,
+      isYearPickerOpen,
+      setIsYearPickerOpen,
+      calendarRef,
+    }),
+    [isYearPickerOpen, setIsYearPickerOpen],
+  );
 
   return (
-    <YearPickerContext
-      value={{
-        calendarGridSlot: "calendar-grid",
-        isYearPickerOpen,
-        setIsYearPickerOpen,
-        calendarRef,
-      }}
-    >
+    <YearPickerContext value={yearPickerContext}>
       <CalendarPrimitive
         ref={calendarRef}
         data-slot="calendar"
@@ -124,28 +170,20 @@ function CalendarRoot<T extends DateValue = DateValue, M extends CalendarSelecti
         minValue={minValue}
         visibleDuration={visibleDuration}
         {...rest}
-        className={composeTwRenderProps(
+        className={useResolvedClassName(
           className,
           cx(slots.base(), isWeekView && "calendar--week-view", isDayView && "calendar--day-view"),
         )}
       >
         {(values) => (
-          <CalendarContext
-            value={{
-              dayView:
-                isDayView && visibleDays != null
-                  ? {
-                      days: visibleDays,
-                      firstDayOfWeek,
-                      timeZone: values.state.timeZone,
-                      visibleRange: values.state.visibleRange,
-                    }
-                  : undefined,
-              slots,
-            }}
+          <CalendarContextProvider
+            dayViewBase={dayViewBase}
+            slots={slots}
+            timeZone={values.state.timeZone}
+            visibleRange={values.state.visibleRange}
           >
             {typeof children === "function" ? children(values) : children}
-          </CalendarContext>
+          </CalendarContextProvider>
         )}
       </CalendarPrimitive>
     </YearPickerContext>
@@ -158,13 +196,13 @@ CalendarRoot.displayName = "HeroUI.Calendar";
 | * Calendar Header
 | * -----------------------------------------------------------------------------------------------*/
 interface CalendarHeaderProps<
-  E extends keyof React.JSX.IntrinsicElements = "header",
+  E extends keyof React.JSX.IntrinsicElements = "div",
 > extends DOMRenderProps<E, undefined> {
   children?: ReactNode;
   className?: string;
 }
 
-const CalendarHeader = <E extends keyof React.JSX.IntrinsicElements = "header">({
+const CalendarHeader = <E extends keyof React.JSX.IntrinsicElements = "div">({
   children,
   className,
   ...props
@@ -172,13 +210,13 @@ const CalendarHeader = <E extends keyof React.JSX.IntrinsicElements = "header">(
   const {slots} = use(CalendarContext);
 
   return (
-    <dom.header
+    <dom.div
       className={composeSlotClassName(slots?.header, className)}
       data-slot="calendar-header"
       {...(props as any)}
     >
       {children}
-    </dom.header>
+    </dom.div>
   );
 };
 
@@ -218,7 +256,7 @@ const CalendarNavButton = ({children, className, slot, ...props}: CalendarNavBut
       data-slot="calendar-nav-button"
       slot={slot}
       {...props}
-      className={composeTwRenderProps(className, slots?.navButton())}
+      className={useResolvedClassName(className, slots?.navButton())}
     >
       {children ||
         (slot === "previous" ? (
@@ -380,7 +418,7 @@ const CalendarCell = ({children, className, ...props}: CalendarCellProps) => {
     <CalendarCellPrimitive
       data-slot="calendar-cell"
       {...props}
-      className={composeTwRenderProps(className, slots?.cell())}
+      className={useResolvedClassName(className, slots?.cell())}
     >
       {(values) => {
         const {formattedDate} = values;

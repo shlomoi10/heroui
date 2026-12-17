@@ -1,6 +1,7 @@
 ---
 title: InputOTP
 description: Input component for entering one-time passwords (OTP) with individual character slots, animations, and validation support.
+icon: updated
 links:
   source_native: input-otp/input-otp.tsx
   styles_native: input-otp/input-otp.styles.ts
@@ -40,6 +41,7 @@ import { InputOTP } from 'heroui-native';
 - **InputOTP**: Main container that manages OTP input state, handles text changes, and provides context to child components. Manages focus, validation, and character input.
 - **InputOTP.Group**: Container for grouping multiple slots together. Use this to visually group related slots (e.g., groups of 3 digits).
 - **InputOTP.Slot**: Individual slot that displays a single character or placeholder. Each slot must have a unique index matching its position in the OTP sequence. When no children are provided, automatically renders SlotPlaceholder, SlotValue, and SlotCaret.
+- **InputOTP.SlotBackground**: Optional theme-aware background container rendered behind the slot content. Mounted automatically, with the active theme deciding the default content (e.g. `glass`); the fallback color follows the slot variant (`primary` → field token, `secondary` → default token). Replace or remove it via the `background` prop on `InputOTP.Slot`.
 - **InputOTP.SlotPlaceholder**: Text component that displays the placeholder character for a slot when it's empty. Used by default in Slot if no children provided.
 - **InputOTP.SlotValue**: Text component that displays the actual character value for a slot with animations. Used by default in Slot if no children provided.
 - **InputOTP.SlotCaret**: Animated caret indicator that shows the current input position. Place this inside a Slot to show where the user is currently typing.
@@ -197,35 +199,9 @@ Use render props in Group to create custom slot layouts.
 </InputOTP>
 ```
 
-### Inside a Bottom Sheet
+### Inside a BottomSheet
 
-When rendering an InputOTP inside a `BottomSheet`, use the `useBottomSheetAwareHandlers` hook to wire keyboard avoidance handlers. Pass the returned `onFocus` and `onBlur` to InputOTP.
-
-> **Note**: `useBottomSheetAwareHandlers` must be used inside a `BottomSheet`. Call it from a child component rendered inside `BottomSheet.Content` — outside of a `BottomSheet` context the returned handlers are no-ops.
-
-```tsx
-import { InputOTP, useBottomSheetAwareHandlers } from 'heroui-native';
-
-const BottomSheetOTPInput = () => {
-  const { onFocus, onBlur } = useBottomSheetAwareHandlers();
-
-  return (
-    <InputOTP maxLength={6} onFocus={onFocus} onBlur={onBlur}>
-      <InputOTP.Group>
-        <InputOTP.Slot index={0} />
-        <InputOTP.Slot index={1} />
-        <InputOTP.Slot index={2} />
-      </InputOTP.Group>
-      <InputOTP.Separator />
-      <InputOTP.Group>
-        <InputOTP.Slot index={3} />
-        <InputOTP.Slot index={4} />
-        <InputOTP.Slot index={5} />
-      </InputOTP.Group>
-    </InputOTP>
-  );
-};
-```
+`BottomSheet` moves with the keyboard natively, so a `InputOTP` inside it needs no extra handlers. If the sheet content scrolls, pass the scroll view's ref to the sheet's `scrollableRef` so the focused field is kept above the keyboard.
 
 ## Example
 
@@ -297,7 +273,6 @@ You can find more examples in the [GitHub repository](https://github.com/heroui-
 | `children`                 | `React.ReactNode`             | -           | Children elements to be rendered inside the InputOTP                                       |
 | `className`                | `string`                      | -           | Additional CSS classes to apply                                                            |
 | `style`                    | `PressableProps['style']`     | -           | Style to pass to the container Pressable component                                         |
-| `isBottomSheetAware`       | `boolean`                     | `true`      | Whether the InputOTP automatically handles keyboard state when rendered inside a BottomSheet. Set to `false` to disable |
 | `animation`                | `"disable-all" \| undefined`  | `undefined` | Animation configuration. Use `"disable-all"` to disable all animations including children  |
 
 ### InputOTP.Group
@@ -321,13 +296,25 @@ You can find more examples in the [GitHub repository](https://github.com/heroui-
 
 ### InputOTP.Slot
 
-| prop           | type              | default | description                                                                                 |
-| -------------- | ----------------- | ------- | ------------------------------------------------------------------------------------------- |
-| `index`        | `number`          | -       | Zero-based index of the slot (required). Must be between 0 and maxLength - 1                |
-| `children`     | `React.ReactNode` | -       | Custom slot content. If not provided, defaults to SlotPlaceholder, SlotValue, and SlotCaret |
-| `className`    | `string`          | -       | Additional CSS classes to apply                                                             |
-| `style`        | `ViewStyle`       | -       | Additional styles to apply                                                                  |
-| `...ViewProps` | `ViewProps`       | -       | All standard React Native View props are supported                                          |
+| prop           | type              | default | description                                                                                                                                                                                                              |
+| -------------- | ----------------- | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `index`        | `number`          | -       | Zero-based index of the slot (required). Must be between 0 and maxLength - 1                                                                                                                                             |
+| `children`     | `React.ReactNode` | -       | Custom slot content. If not provided, defaults to SlotPlaceholder, SlotValue, and SlotCaret                                                                                                                              |
+| `className`    | `string`          | -       | Additional CSS classes to apply                                                                                                                                                                                          |
+| `style`        | `ViewStyle`       | -       | Additional styles to apply                                                                                                                                                                                               |
+| `background`   | `React.ReactNode` | -       | Background layer behind the slot content. `undefined` renders the theme-aware default (fallback color follows the variant: primary → field token, secondary → default token); custom node replaces it; `null` removes it |
+| `...ViewProps` | `ViewProps`       | -       | All standard React Native View props are supported                                                                                                                                                                       |
+
+### InputOTP.SlotBackground
+
+Absolute-fill container rendered behind the slot content. With no children, the active library theme decides the default content (e.g. a glass blur layer); pass children to host custom content with the same positioning and clipping.
+
+| prop            | type              | default   | description                                                                                    |
+| --------------- | ----------------- | --------- | ---------------------------------------------------------------------------------------------- |
+| `children`      | `React.ReactNode` | -         | Custom content inside the background container                                                 |
+| `className`     | `string`          | -         | Additional CSS classes                                                                         |
+| `fallbackColor` | `ThemeColor`      | `'field'` | Theme color token used as the opaque fallback on platforms without native blur (Android / web) |
+| `...ViewProps`  | `ViewProps`       | -         | All standard View props are supported                                                          |
 
 ### InputOTP.SlotPlaceholder
 

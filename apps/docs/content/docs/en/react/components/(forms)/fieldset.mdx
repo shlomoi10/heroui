@@ -7,25 +7,11 @@ links:
   storybook: Components/Forms/Fieldset
 ---
 
-## Import
-
-```tsx
-import { Fieldset } from '@heroui/react';
-```
-
-### Usage
+## Usage
 
 <ComponentPreview name="fieldset-basic" />
 
-### In Surface
-
-When used inside a [Surface](/docs/components/surface) component, use `variant="secondary"` on form controls (Input, TextArea, etc.) to apply the lower emphasis variant suitable for surface backgrounds.
-
-<ComponentPreview name="fieldset-on-surface" />
-
-### Anatomy
-
-Import the Fieldset component and access all parts using dot notation.
+## Anatomy
 
 ```tsx
 import { Fieldset } from '@heroui/react';
@@ -43,42 +29,23 @@ export default () => (
 )
 ```
 
-<RelatedComponents component="fieldset" />
+## Examples
 
-<RelatedShowcases component="Fieldset" />
+### In Surface
 
-## Styling
+When used inside a [Surface](/docs/react/components/surface) component, use `variant="secondary"` on form controls (Input, TextArea, etc.) to apply the lower emphasis variant suitable for surface backgrounds.
 
-### Passing Tailwind CSS classes
+<ComponentPreview name="fieldset-on-surface" />
 
-```tsx
-import { Fieldset, TextField, Label, Input } from '@heroui/react';
+## Customization
 
-function CustomFieldset() {
-  return (
-    <Fieldset className="rounded-xl border border-border bg-surface p-6 shadow-sm">
-      <Fieldset.Legend className="text-lg font-semibold">Team members</Fieldset.Legend>
-      <Fieldset.Group className="grid gap-4 md:grid-cols-2">
-        <TextField>
-          <Label>First name</Label>
-          <Input className="rounded-full border-border/60" placeholder="Jane" />
-        </TextField>
-        <TextField>
-          <Label>Last name</Label>
-          <Input className="rounded-full border-border/60" placeholder="Doe" />
-        </TextField>
-      </Fieldset.Group>
-      <Fieldset.Actions className="justify-end gap-3">
-        {/* Action buttons */}
-      </Fieldset.Actions>
-    </Fieldset>
-  );
-}
-```
+### Tailwind CSS
 
-### Customizing the component classes
+<ComponentPreview name="fieldset-custom-styles" />
 
-Use the `@layer components` directive to target Fieldset [BEM](https://getbem.com/)-style classes.
+### Global CSS
+
+Use the `@layer components` directive to target Fieldset [BEM](https://bem.info/en/methodology/)-style classes.
 
 ```css
 @layer components {
@@ -90,7 +57,7 @@ Use the `@layer components` directive to target Fieldset [BEM](https://getbem.co
     @apply text-lg font-semibold;
   }
 
-  .fieldset__field_group {
+  .fieldset__field-group {
     @apply gap-3 md:grid md:grid-cols-2;
   }
 
@@ -100,45 +67,64 @@ Use the `@layer components` directive to target Fieldset [BEM](https://getbem.co
 }
 ```
 
+## Styling Reference
+
+HeroUI follows the [BEM](https://bem.info/en/methodology/) methodology to ensure component variants and states are reusable and easy to customize.
+
 ### CSS Classes
 
 The Fieldset compound component exposes these CSS selectors:
 
+#### Base Classes [!toc]
+
 - `.fieldset` – Root container
 - `.fieldset__legend` – Legend element
-- `.fieldset__field_group` – Wrapper for grouped fields
+- `.fieldset__field-group` – Wrapper for grouped fields
 - `.fieldset__actions` – Action bar below the fields
 
 ## API Reference
 
-### Fieldset Props
+### Fieldset
+
+Extends `React.FieldsetHTMLAttributes<HTMLFieldSetElement>`.
 
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
 | `className` | `string` | - | Tailwind CSS classes applied to the root element. |
 | `children` | `React.ReactNode` | - | Fieldset content (legend, groups, descriptions, actions). |
-| `nativeProps` | `React.HTMLAttributes<HTMLFieldSetElement>` | Supports native fieldset attributes and events. |
+| `disabled` | `boolean` | `false` | Disables every control in the fieldset, including React Aria primitives that render as `<div>` (RadioGroup, CheckboxGroup, Slider). |
+| `render` | `DOMRenderFunction<keyof React.JSX.IntrinsicElements, undefined>` | - | Overrides the default DOM element with a custom render function. |
 
-### Fieldset.Legend Props
+### Fieldset.Legend
+
+Extends `React.HTMLAttributes<HTMLLegendElement>`.
 
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
 | `className` | `string` | - | Tailwind classes for the legend element. |
 | `children` | `React.ReactNode` | - | Legend content, usually plain text. |
-| `nativeProps` | `React.HTMLAttributes<HTMLLegendElement>` |  - | Native legend attributes. |
+| `render` | `DOMRenderFunction<keyof React.JSX.IntrinsicElements, undefined>` | - | Overrides the default DOM element with a custom render function. |
 
-### Fieldset.Group Props
+### Fieldset.Group
+
+Extends `React.HTMLAttributes<HTMLDivElement>`.
 
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
 | `className` | `string` | - | Layout and spacing classes for grouped fields. |
 | `children` | `React.ReactNode` | - | Form controls to group inside the fieldset. |
-| `nativeProps` | `React.HTMLAttributes<HTMLDivElement>` | - | Native div attributes. |
+| `render` | `DOMRenderFunction<keyof React.JSX.IntrinsicElements, undefined>` | - | Overrides the default DOM element with a custom render function. |
 
-### Fieldset.Actions Props
+### Fieldset.Actions
+
+Extends `React.HTMLAttributes<HTMLDivElement>`.
 
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
 | `className` | `string` | - | Tailwind classes to align action buttons or text. |
 | `children` | `React.ReactNode` | - | Action buttons or helper text. |
-| `nativeProps` | `React.HTMLAttributes<HTMLDivElement>` | - | Native div attributes. |
+| `render` | `DOMRenderFunction<keyof React.JSX.IntrinsicElements, undefined>` | - | Overrides the default DOM element with a custom render function. |
+
+## Related Components
+
+<RelatedComponents component="fieldset" />

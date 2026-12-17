@@ -4,6 +4,11 @@ export function getOrganizationJsonLd() {
   return {
     "@context": "https://schema.org",
     "@type": "Organization",
+    contactPoint: {
+      "@type": "ContactPoint",
+      contactType: "customer support",
+      email: "sales@heroui.com",
+    },
     logo: "https://heroui.com/icons/favicon.svg",
     name: "HeroUI",
     sameAs: [siteConfig.links.github, siteConfig.links.twitter, siteConfig.links.discord],
@@ -97,37 +102,5 @@ export function getTechArticleJsonLd(params: {
     ...(params.datePublished && {datePublished: params.datePublished}),
     ...(params.dateModified && {dateModified: params.dateModified || params.datePublished}),
     ...(params.image && {image: params.image}),
-  };
-}
-
-export function getBlogJsonLd(params: {
-  url: string;
-  posts: {title: string; url: string; datePublished: string; description: string}[];
-  description?: string;
-  name?: string;
-}) {
-  return {
-    "@context": "https://schema.org",
-    "@type": "Blog",
-    blogPost: params.posts.map((post) => ({
-      "@type": "BlogPosting",
-      datePublished: post.datePublished,
-      description: post.description,
-      headline: post.title,
-      url: post.url,
-    })),
-    description:
-      params.description ??
-      "Guides, tutorials, and resources for building modern React applications with HeroUI.",
-    name: params.name ?? "HeroUI Blog",
-    publisher: {
-      "@type": "Organization",
-      logo: {
-        "@type": "ImageObject",
-        url: "https://heroui.com/icons/favicon.svg",
-      },
-      name: "HeroUI",
-    },
-    url: params.url,
   };
 }

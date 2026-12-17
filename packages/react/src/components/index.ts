@@ -7,6 +7,7 @@ export * from "./accordion";
 export * from "./alert-dialog";
 export * from "./autocomplete";
 export * from "./avatar";
+export * from "./avatar-group";
 export * from "./badge";
 export * from "./breadcrumbs";
 export * from "./button";
@@ -29,6 +30,7 @@ export * from "./date-range-picker";
 export * from "./drawer";
 export * from "./progress-bar";
 export * from "./progress-circle";
+export * from "./sheet";
 export * from "./time-field";
 export * from "./disclosure";
 export * from "./disclosure-group";
@@ -82,11 +84,11 @@ export * from "./select";
 export * from "./meter";
 export * from "./slider";
 export * from "./table";
+export * from "./calendar";
+export * from "./range-calendar";
 
 // in progress
-export * from "./calendar";
 export * from "./calendar-year-picker";
-export * from "./range-calendar";
 
 //  ===================================
 //  Icons

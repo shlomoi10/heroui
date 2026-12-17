@@ -50,9 +50,10 @@ const FieldsetRoot = <E extends keyof React.JSX.IntrinsicElements = "fieldset">(
   // cascade disabled styling to descendant fields, just like a direct
   // `isDisabled` prop on TextField/Checkbox/etc. would.
   const isDisabled = "disabled" in props && props.disabled === true;
+  const contextValue = React.useMemo(() => ({slots}), [slots]);
 
   return (
-    <FieldsetContext value={{slots}}>
+    <FieldsetContext value={contextValue}>
       <dom.fieldset
         className={slots?.base({className})}
         data-disabled={isDisabled || undefined}
@@ -95,6 +96,8 @@ const FieldsetRoot = <E extends keyof React.JSX.IntrinsicElements = "fieldset">(
   );
 };
 
+FieldsetRoot.displayName = "HeroUI.Fieldset";
+
 /* -------------------------------------------------------------------------------------------------
  * Fieldset Legend
  * -----------------------------------------------------------------------------------------------*/
@@ -120,6 +123,8 @@ const FieldsetLegend = <E extends keyof React.JSX.IntrinsicElements = "legend">(
   );
 };
 
+FieldsetLegend.displayName = "HeroUI.Fieldset.Legend";
+
 /* -------------------------------------------------------------------------------------------------
  * Field Group
  * -----------------------------------------------------------------------------------------------*/
@@ -144,6 +149,8 @@ const FieldGroup = <E extends keyof React.JSX.IntrinsicElements = "div">({
     />
   );
 };
+
+FieldGroup.displayName = "HeroUI.Fieldset.Group";
 
 /* -------------------------------------------------------------------------------------------------
  * Field Actions
@@ -173,6 +180,8 @@ const FieldsetActions = <E extends keyof React.JSX.IntrinsicElements = "div">({
     </dom.div>
   );
 };
+
+FieldsetActions.displayName = "HeroUI.Fieldset.Actions";
 
 /* -------------------------------------------------------------------------------------------------
  * Exports

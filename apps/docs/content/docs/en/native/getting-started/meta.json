@@ -4,7 +4,6 @@
   "root": true,
   "icon": "book-open",
   "pages": [
-    "---Overview---",
     "index",
     "(overview)/quick-start",
     "(overview)/design-principles",
@@ -21,6 +20,7 @@
     "(ui-for-agents)/llms-txt",
     "(ui-for-agents)/mcp-server",
     "(ui-for-agents)/agent-skills",
-    "(ui-for-agents)/agents-md"
+    "(ui-for-agents)/agents-md",
+    "(ui-for-agents)/design-md"
   ]
 }

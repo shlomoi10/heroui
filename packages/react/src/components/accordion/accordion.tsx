@@ -17,7 +17,7 @@ import {
 import {DisclosureGroup} from "react-aria-components/DisclosureGroup";
 
 import {dataAttr} from "../../utils/assertion";
-import {composeSlotClassName, composeTwRenderProps} from "../../utils/compose";
+import {composeSlotClassName, useResolvedClassName} from "../../utils/compose";
 import {dom} from "../../utils/dom";
 import {IconChevronDown} from "../icons";
 import {SurfaceContext} from "../surface";
@@ -26,6 +26,8 @@ const AccordionContext = createContext<{
   slots?: ReturnType<typeof accordionVariants>;
   hideSeparator?: boolean;
 }>({});
+
+const DEFAULT_SURFACE_CONTEXT = {variant: "default" as const};
 
 /* -------------------------------------------------------------------------------------------------
  * Accordion Root
@@ -46,25 +48,28 @@ const AccordionRoot = ({
 
   const content = (
     <DisclosureGroup
-      className={composeTwRenderProps(className, slots.base())}
+      className={useResolvedClassName(className, slots.base())}
       data-slot="accordion"
       {...props}
     >
-      {(values) => <>{typeof children === "function" ? children(values) : children}</>}
+      {children}
     </DisclosureGroup>
   );
+  const contextValue = React.useMemo(() => ({slots, hideSeparator}), [slots, hideSeparator]);
 
   return (
-    <AccordionContext value={{slots, hideSeparator}}>
+    <AccordionContext value={contextValue}>
       {variant === "surface" ? (
         // Allows inner components to apply "on-surface" colors for proper contrast
-        <SurfaceContext value={{variant: "default"}}>{content}</SurfaceContext>
+        <SurfaceContext value={DEFAULT_SURFACE_CONTEXT}>{content}</SurfaceContext>
       ) : (
         content
       )}
     </AccordionContext>
   );
 };
+
+AccordionRoot.displayName = "HeroUI.Accordion";
 
 /* -------------------------------------------------------------------------------------------------
  * AccordionItem
@@ -76,7 +81,7 @@ const AccordionItem = ({className, ...props}: AccordionItemProps) => {
 
   return (
     <Disclosure
-      className={composeTwRenderProps(className, slots?.item())}
+      className={useResolvedClassName(className, slots?.item())}
       data-hide-separator={hideSeparator ? "true" : undefined}
       data-slot="accordion-item"
       {...props}
@@ -85,6 +90,8 @@ const AccordionItem = ({className, ...props}: AccordionItemProps) => {
     </Disclosure>
   );
 };
+
+AccordionItem.displayName = "HeroUI.Accordion.Item";
 
 /* -------------------------------------------------------------------------------------------------
  * AccordionIndicator
@@ -131,6 +138,8 @@ const AccordionIndicator = <E extends keyof React.JSX.IntrinsicElements = "svg">
   );
 };
 
+AccordionIndicator.displayName = "HeroUI.Accordion.Indicator";
+
 /* -------------------------------------------------------------------------------------------------
  * AccordionHeading
  * -----------------------------------------------------------------------------------------------*/
@@ -150,6 +159,8 @@ const AccordionHeading = ({className, ...props}: AccordionHeadingProps) => {
   );
 };
 
+AccordionHeading.displayName = "HeroUI.Accordion.Heading";
+
 /* -------------------------------------------------------------------------------------------------
  * AccordionTrigger
  * -----------------------------------------------------------------------------------------------*/
@@ -160,7 +171,7 @@ const AccordionTrigger = ({className, ...props}: AccordionTriggerProps) => {
 
   return (
     <Button
-      className={composeTwRenderProps(className, slots?.trigger())}
+      className={useResolvedClassName(className, slots?.trigger())}
       data-slot="accordion-trigger"
       slot="trigger"
       {...props}
@@ -171,6 +182,8 @@ const AccordionTrigger = ({className, ...props}: AccordionTriggerProps) => {
     </Button>
   );
 };
+
+AccordionTrigger.displayName = "HeroUI.Accordion.Trigger";
 
 /* -------------------------------------------------------------------------------------------------
  * AccordionBody
@@ -196,6 +209,8 @@ const AccordionBody = <E extends keyof React.JSX.IntrinsicElements = "div">({
   );
 };
 
+AccordionBody.displayName = "HeroUI.Accordion.Body";
+
 /* -------------------------------------------------------------------------------------------------
  * AccordionPanel
  * -----------------------------------------------------------------------------------------------*/
@@ -207,7 +222,7 @@ const AccordionPanel = ({children, className, ...props}: AccordionPanelProps) =>
 
   return (
     <DisclosurePanel
-      className={composeTwRenderProps(className, slots?.panel())}
+      className={useResolvedClassName(className, slots?.panel())}
       data-expanded={dataAttr(isExpanded)}
       data-slot="accordion-panel"
       {...props}
@@ -216,6 +231,8 @@ const AccordionPanel = ({children, className, ...props}: AccordionPanelProps) =>
     </DisclosurePanel>
   );
 };
+
+AccordionPanel.displayName = "HeroUI.Accordion.Panel";
 
 /* -------------------------------------------------------------------------------------------------
  * Exports

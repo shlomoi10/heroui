@@ -9,21 +9,13 @@ links:
   figma: true
 ---
 
-## Import
-
-```tsx
-import { Link } from '@heroui/react';
-```
-
-### Usage
+## Usage
 
 <ComponentPreview
   name="link-basic"
 />
 
-### Anatomy
-
-Import the Link component and access all parts using dot notation.
+## Anatomy
 
 ```tsx
 import { Link } from '@heroui/react';
@@ -36,11 +28,7 @@ export default () => (
 );
 ```
 
-### Custom Icon
-
-<ComponentPreview
-  name="link-custom-icon"
-/>
+## Examples
 
 ### Icon Placement
 
@@ -62,7 +50,7 @@ Link is underlined on hover by default. Use Tailwind CSS text-decoration utiliti
 - default `Link` styles - Underline appears on hover
 
 **Text Decoration Color:**
-- `decoration-primary`, `decoration-secondary`, etc. - Set underline color using theme colors
+- `decoration-accent`, `decoration-muted`, etc. - Set underline color using theme colors
 - `decoration-muted/50` - Use opacity modifiers for semi-transparent underlines
 
 **Text Decoration Style:**
@@ -85,58 +73,50 @@ For more details, see the Tailwind CSS documentation:
 - [text-decoration-thickness](https://tailwindcss.com/docs/text-decoration-thickness)
 - [text-underline-offset](https://tailwindcss.com/docs/text-underline-offset)
 
-
 Available BEM classes:
 - Base: `link`
 - Icon: `link__icon`
 
-<RelatedComponents component="link" />
-
-### Custom Render Function
+### Custom Icon
 
 <ComponentPreview
-  name="link-custom-render-function"
+  name="link-custom-icon"
 />
 
-## Styling
+### Render Function
 
-### Passing Tailwind CSS classes
+<ComponentPreview
+  name="link-render-function"
+/>
 
-```tsx
-import { Link } from '@heroui/react';
+## Customization
 
-function CustomLink() {
-  return (
-    <Link
-      href="#"
-      className="text-lg font-bold text-accent hover:text-accent/80"
-    >
-      Custom styled link
-    </Link>
-  );
-}
-```
+### Tailwind CSS
 
-### Customizing the component classes
+<ComponentPreview name="link-custom-styles" />
+
+### Global CSS
 
 To customize the Link component classes, you can use the `@layer components` directive.
-<br/>[Learn more](https://tailwindcss.com/docs/adding-custom-styles#adding-component-classes).
+[Learn more](https://tailwindcss.com/docs/adding-custom-styles#adding-component-classes).
 
 ```css
 @layer components {
   .link {
-    @apply font-semibold;
+    @apply font-semibold no-underline hover:underline;
   }
 }
 ```
 
-HeroUI follows the [BEM](https://getbem.com/) methodology to ensure component variants and states are reusable and easy to customize.
+## Styling Reference
+
+HeroUI follows the [BEM](https://bem.info/en/methodology/) methodology to ensure component variants and states are reusable and easy to customize.
 
 ### CSS Classes
 
 The Link component uses these CSS classes ([View source styles](https://github.com/heroui-inc/heroui/blob/v3/packages/styles/components/link.css)):
 
-#### Base Classes
+#### Base Classes [!toc]
 - `.link` - Base link styles
 - `.link__icon` - Link icon styles
 
@@ -151,7 +131,7 @@ The component supports both CSS pseudo-classes and data attributes for flexibili
 
 ## API Reference
 
-### Link Props
+### Link
 
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
@@ -166,14 +146,12 @@ The component supports both CSS pseudo-classes and data attributes for flexibili
 | `autoFocus` | `boolean` | - | Whether the element should receive focus on render |
 | `render` | `DOMRenderFunction<keyof React.JSX.IntrinsicElements, LinkRenderProps>` | - | Overrides the default DOM element with a custom render function.|
 
-### Link.Icon Props
+### Link.Icon
 
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
 | `children` | `React.ReactNode` | - | Custom icon element; defaults to the built-in arrow icon when omitted |
 | `className` | `string` | - | Additional CSS classes |
-
-
 
 ### Using with Routing Libraries
 
@@ -198,7 +176,7 @@ export default function Demo() {
 
 ### Direct Class Application
 
-Since HeroUI uses [BEM](https://getbem.com/) classes, you can apply Link styles directly to any link element:
+Since HeroUI uses [BEM](https://bem.info/en/methodology/) classes, you can apply Link styles directly to any link element:
 
 ```tsx
 import NextLink from 'next/link';
@@ -206,7 +184,7 @@ import NextLink from 'next/link';
 // Apply classes directly with Tailwind utilities
 export default function Demo() {
   return (
-    <NextLink href="/about" className="link underline-offset-2">
+    <NextLink href="/about" className="link hover:underline underline-offset-2">
       About Page
     </NextLink>
   );
@@ -215,10 +193,14 @@ export default function Demo() {
 // Or with a native anchor
 export default function NativeLink() {
   return (
-    <a href="/about" className="link underline decoration-primary underline-offset-4">
+    <a href="/about" className="link underline decoration-accent underline-offset-4">
       About Page
       <Link.Icon className="link__icon" />
     </a>
   );
 }
 ```
+
+## Related Components
+
+<RelatedComponents component="link" />

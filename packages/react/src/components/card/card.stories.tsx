@@ -50,6 +50,7 @@ export const Default: Story = {
       <Card.Footer>
         <Link
           aria-label="Go to Acme Creator Hub (opens in new tab)"
+          className="text-sm"
           href="https://heroui.com"
           rel="noopener noreferrer"
           target="_blank"
@@ -127,15 +128,8 @@ export const Horizontal: Story = {
         </Card.Header>
         <Card.Footer className="mt-auto flex w-full flex-row items-center justify-between">
           <div className="flex flex-col">
-            <span
-              aria-label="Price: 36,799 US dollars"
-              className="text-sm font-medium text-foreground"
-            >
-              $36,799
-            </span>
-            <span aria-label="Available stock: 11 units" className="text-xs text-muted">
-              11 available
-            </span>
+            <span className="text-sm font-medium text-foreground">$36,799</span>
+            <span className="text-xs text-muted">11 available</span>
           </div>
           <Button>Buy Now</Button>
         </Card.Footer>
@@ -159,7 +153,7 @@ export const WithAvatar: Story = {
           <Card.Description>148 members</Card.Description>
         </Card.Header>
         <Card.Footer className="flex gap-2">
-          <Avatar aria-label="Martha's profile picture" className="size-5">
+          <Avatar className="size-5">
             <Avatar.Image
               alt="Martha's avatar"
               src="https://heroui-assets.nyc3.cdn.digitaloceanspaces.com/avatars/red.jpg"
@@ -182,7 +176,7 @@ export const WithAvatar: Story = {
           <Card.Description>362 members</Card.Description>
         </Card.Header>
         <Card.Footer className="flex gap-2">
-          <Avatar aria-label="John's profile picture" className="size-5">
+          <Avatar className="size-5">
             <Avatar.Image
               alt="John's avatar - blue themed"
               src="https://heroui-assets.nyc3.cdn.digitaloceanspaces.com/avatars/blue.jpg"
@@ -215,12 +209,12 @@ export const WithImages: Story = {
           </div>
           <div className="flex flex-1 flex-col gap-3">
             <Card.Header className="gap-1">
-              <Card.Title className="pr-8">Become an ACME Creator!</Card.Title>
+              <Card.Title className="pe-8">Become an ACME Creator!</Card.Title>
               <Card.Description>
                 Lorem ipsum dolor sit amet consectetur. Sed arcu donec id aliquam dolor sed amet
                 faucibus etiam.
               </Card.Description>
-              <CloseButton aria-label="Close banner" className="absolute top-3 right-3" />
+              <CloseButton aria-label="Close banner" className="absolute end-3 top-3" />
             </Card.Header>
             <Card.Footer className="mt-auto flex w-full flex-col items-start gap-3 sm:flex-row sm:items-center sm:justify-between">
               <div className="flex flex-col">
@@ -238,7 +232,7 @@ export const WithImages: Story = {
           <div className="col-span-12 grid grid-cols-12 gap-4 lg:col-span-6">
             {/* Top Card */}
             <Card className="col-span-12">
-              <div className="absolute top-3 right-3 z-10">
+              <div className="absolute end-3 top-3 z-10">
                 <CloseButton aria-label="Close notification" />
               </div>
               <Card.Header className="gap-3">
@@ -250,7 +244,7 @@ export const WithImages: Story = {
                 />
                 <div className="flex flex-col gap-1">
                   <span className="text-xs font-medium text-muted uppercase">PAYMENT</span>
-                  <Card.Title className="pr-8 text-sm sm:text-base">
+                  <Card.Title className="pe-8 text-sm sm:text-base">
                     You can now withdraw on crypto
                   </Card.Title>
                   <Card.Description className="text-xs sm:text-sm">
@@ -259,7 +253,12 @@ export const WithImages: Story = {
                 </div>
               </Card.Header>
               <Card.Footer>
-                <Link aria-label="Go to settings" href="#" rel="noopener noreferrer">
+                <Link
+                  aria-label="Go to settings"
+                  className="text-sm"
+                  href="#"
+                  rel="noopener noreferrer"
+                >
                   Go to settings
                   <Link.Icon aria-hidden="true" />
                 </Link>
@@ -322,7 +321,10 @@ export const WithImages: Story = {
             </div>
           </div>
           {/* Right Column */}
-          <Card className="col-span-12 min-h-[200px] rounded-3xl lg:col-span-6" {...args}>
+          <Card
+            className="col-span-12 min-h-[200px] overflow-hidden rounded-3xl lg:col-span-6"
+            {...args}
+          >
             {/* Background image */}
             <img
               alt="NEO Home Robot"
@@ -344,7 +346,7 @@ export const WithImages: Story = {
             {/* Bottom gradient blur overlay */}
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute right-0 bottom-0 left-0 h-[64px]"
+              className="pointer-events-none absolute start-0 end-0 bottom-0 h-[64px]"
             >
               <div
                 className="absolute inset-0 h-[100%] rounded-b-[inherit] backdrop-blur-sm"
@@ -373,7 +375,7 @@ export const WithImages: Story = {
         <div className="col-span-12 grid grid-cols-12 gap-4">
           {/* Left Column: Card */}
           <Card
-            className="relative col-span-12 h-[250px] sm:h-[300px] md:col-span-8 md:h-[350px]"
+            className="relative col-span-12 h-[250px] overflow-hidden sm:h-[300px] md:col-span-8 md:h-[350px]"
             {...args}
           >
             <img
@@ -386,7 +388,7 @@ export const WithImages: Story = {
             {/* Bottom gradient blur overlay */}
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute right-0 bottom-0 left-0 h-16 sm:h-20"
+              className="pointer-events-none absolute start-0 end-0 bottom-0 h-16 sm:h-20"
             >
               <div
                 className="absolute inset-0 h-[100%] rounded-b-[inherit] backdrop-blur-sm"
@@ -459,7 +461,7 @@ export const WithImages: Story = {
 
 export const WithForm: Story = {
   render: (args) => {
-    const onSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+    const onSubmit = (e: React.SyntheticEvent<HTMLFormElement>) => {
       e.preventDefault();
       const formData = new FormData(e.currentTarget);
       const data: Record<string, string> = {};

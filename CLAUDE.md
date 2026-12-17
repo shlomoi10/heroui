@@ -8,22 +8,24 @@ HeroUI v3 is a modern React UI library built with Tailwind CSS v4, using a pnpm 
 
 ### Key Technical Stack
 
-- **Node.js**: v22+ required
-- **pnpm**: v10.9.0 (package manager)
+- **Node.js**: v26 (see `.nvmrc`; `engines` also allows v24.15+)
+- **pnpm**: v12 (exact version pinned in root `packageManager`)
 - **React**: v19+
-- **Tailwind CSS**: v4.1.4
-- **TypeScript**: v5.8.3
+- **Tailwind CSS**: v4.3.3
+- **TypeScript**: v5.9.3
 - **Turborepo**: Build orchestration
 - **Storybook**: Component development
 - **Vitest**: Testing framework
+
+Use the workspace manifests and lockfile as the source of truth for exact dependency versions.
 
 ## Development Commands
 
 ### Core Development Commands
 
 ```bash
-# Install dependencies (use --hoist flag)
-pnpm i --hoist
+# Install dependencies
+pnpm i
 
 # Start Storybook for component development
 pnpm dev
@@ -31,32 +33,58 @@ pnpm dev
 # Start documentation site
 pnpm dev:docs
 
-# Build all packages
+# Build libraries (styles + React)
 pnpm build
 
-# Build specific package
-pnpm build --filter=@heroui/react
+# Build React and its dependencies
+pnpm build:react
+
+# Build docs or Storybook
+pnpm build:docs
+pnpm build:storybook
 
 # Run linting
 pnpm lint
 
-# Run tests
+# Run tests (turbo → packages with a test script; jsdom + browser)
 pnpm test
 
-# Test specific component
-pnpm test button
+# Filter by file name (e.g. button.test.tsx)
+pnpm --filter @heroui/react exec vitest run button
 
-# Run formatting
+# Coverage (jsdom floors only — not a depth bar)
+pnpm test:coverage
+
+# Changed-set (local jsdom only; not a merge gate)
+pnpm --filter @heroui/react test:changed
+
+# Check formatting
 pnpm run format
+
+# Apply formatting fixes
+pnpm run format:fix
 
 # Run type checking
 pnpm typecheck
 ```
 
+### Behavioral tests (`@heroui/react`)
+
+- Suites: `packages/react/tests/components/<name>/` — `*.test.tsx` (jsdom), `*.ssr.test.tsx` (Client SSR via `ssrSmoke()`, not RSC), `*.browser.test.tsx` (Playwright for high-risk portals/overlays; not universal), optional `fixtures.tsx`
+- Harness: `@heroui/testing/helpers` (`render`, `setupUser`, `runAllTimers`, `ssrSmoke`, `User`); browser `render` from `@heroui/testing/browser`. Sources via `@/`. Pattern testers: `user.createTester(...)` — do not import `createTester` directly
+- Query/assert: role/label/text first; HeroUI `data-*` + light BEM + documented `data-slot` on compound parts; no colors, full class lists, or RAC internals
+- Timers: fake timers per-suite only; wire `advanceTimers` into `setupUser` + `User`
+- Naming: `describe("Component")`; nested concern; `it` as `supports…` / `calls…` / `exposes…` / `renders…`. SSR: `"Component SSR"`; browser: `"Component (browser)"`
+- Intentional skips: internals (`rac`, `icons`), non-exported helpers (`color-input-group`, `date-input-group`), in-progress `calendar-year-picker`, parent-covered parts (`list-box-item`, `menu-item`, …), Toast SSR (client portal — jsdom + browser). Public `input-group` has its own suite. SSR/browser are risk-based
+- Browser setup (once locally): `pnpm --filter @heroui/testing exec playwright install chromium` before `pnpm test`. PR QA uses the same command with `--with-deps`, then `pnpm test:browser` + `pnpm test:coverage`. Release CI installs Chromium and runs `pnpm test`
+- Commands: `pnpm test` (jsdom + browser, needs Chromium); filter with `pnpm --filter @heroui/react exec vitest run <name>`
+- Coverage: jsdom-only floors — green ≠ depth. Browser suites contribute nothing to the coverage number. Floors are a ratchet kept ~1pt under the measured run: raise them as coverage improves, never lower them to go green. `test:changed`: local jsdom shortcut only, not a merge gate
+- SSR/browser suites are risk-based — see "When a component needs an SSR or browser suite" in `AGENTS.md`. Add a browser suite when correctness depends on real layout, pointer capture, portal focus containment, or transitions; do not fake geometry in jsdom to chase coverage
+
 ### Package-Specific Commands
 
-- Use `--filter` flag with package name: `pnpm build --filter=@heroui/react`
-- Main packages: `@heroui/react`, `@heroui/docs`, `@heroui/storybook`
+- For a specific package and its build dependencies, run `pnpm exec turbo build --filter=<package-name>` from the root. The root `pnpm build` script already filters to styles and React; use `build:docs` / `build:storybook` for those apps.
+- Main packages: `@heroui/react`, `@heroui/styles`, `@heroui/docs`, `@heroui/storybook`
 
 ## Git Commit Convention
 
@@ -71,6 +99,8 @@ pnpm typecheck
 - `feat` / `feature`: New features
 - `fix`: Bug fixes
 - `refactor`: Code refactoring
+- `style`: Code style changes
+- `revert`: Revert previous changes
 - `docs`: Documentation changes
 - `build`: Build system changes
 - `test`: Test changes
@@ -97,10 +127,14 @@ git commit -m "ci: add Claude Code GitHub Action workflow"
 ├── apps/
 │   └── docs/          # Documentation site (Next.js + Fumadocs)
 ├── packages/
-│   ├── react/         # Main UI component library
+│   ├── react/         # Main UI component library (@heroui/react)
+│   ├── styles/        # CSS styles & variants (@heroui/styles)
+│   │   ├── components/     # Per-component .css files (flat, e.g. button.css)
+│   │   ├── themes/         # Theme variables
+│   │   └── src/components/ # Per-component .styles.ts (tailwind-variants)
 │   ├── standard/      # Shared ESLint, Prettier, TypeScript configs
 │   ├── storybook/     # Storybook configuration
-│   └── vitest/        # Shared Vitest configurations
+│   └── testing/       # Shared test harness (@heroui/testing)
 ├── turbo.json         # Turborepo configuration
 └── pnpm-workspace.yaml # Workspace definition
 ```
@@ -112,9 +146,15 @@ Each component in `packages/react/src/components/` follows this structure:
 ```
 component-name/
 ├── component-name.tsx      # Main component (uses React Aria)
-├── component-name.styles.ts # Tailwind Variants styling
 ├── component-name.stories.tsx # Storybook stories (title: "Components/ComponentName")
 └── index.ts               # Barrel exports
+```
+
+Styling lives in `@heroui/styles`, not next to the component:
+
+```
+packages/styles/src/components/component-name/component-name.styles.ts  # tv() props → BEM class names
+packages/styles/components/component-name.css                           # BEM class definitions
 ```
 
 **IMPORTANT**: All Storybook stories must use the "Components" group in their title. For example: `title: "Components/Card"`, `title: "Components/Button"`, etc.
@@ -127,19 +167,19 @@ component-name/
 - **Modifier**: Variations of the component using double dashes (e.g., `button--primary`, `button--lg`, `button--icon-only`)
 - **Element**: Child elements within a component (e.g., `card__header`, `alert__icon`)
 
-**Migration to CSS-based Styling**:
+**CSS-based Styling**:
 
-- The `button` component has been migrated to use CSS styles from `@heroui/styles/src/components/button.css`
-- This approach allows for better customization through CSS utilities and `@utility` directives
-- Other components will gradually be migrated to follow this CSS-based pattern
-- Components use `tv()` from `tailwind-variants` to map variant props to BEM class names
+- Component BEM declarations live in `packages/styles/components/*.css` across the library
+- Components use `tv()` from `tailwind-variants` in `packages/styles/src/components/` to map variant props to BEM class names
+- Register each stylesheet in `packages/styles/components/index.css`; shared primitives must be imported before components that override them
+- Export variants through the per-component styles barrel and `packages/styles/src/components/index.ts`
 
 **Default Size Pattern**:
 
-**CRITICAL**: All components MUST include default sizes in their base classes to prevent broken appearances when no size modifier is specified. Following the following pattern:
+**CRITICAL**: Components with size variants MUST include default dimensions in their base classes to prevent broken appearances when no size modifier is specified. Follow this pattern:
 
 - **Base classes** include default dimensions (equivalent to the `--md` variant)
-- **Medium variants** (`--md`) are empty with explanatory comments
+- **Medium variants** (`--md`) avoid duplicating default dimensions; supporting custom properties are allowed (for example, Avatar's `--avatar-size`)
 - **Size modifiers** override the defaults when specified
 
 Example implementation:
@@ -153,14 +193,17 @@ Example implementation:
 
 /* Size variants */
 .avatar--sm {
+  --avatar-size: 2rem;
   @apply size-8; /* Override default */
 }
 
 .avatar--md {
-  /* No styles as this is the default size */
+  --avatar-size: 2.5rem;
+  /* No duplicate layout styles as this is the default size */
 }
 
 .avatar--lg {
+  --avatar-size: 3rem;
   @apply size-12; /* Override default */
 }
 ```
@@ -195,14 +238,14 @@ React Aria provides the accessibility foundation, but we transform their API to 
 #### 2. **Export Strategy**:
 
 ```typescript
-// Named exports for compound components
-export * as ComponentName from "./component-name";
+// Package-wide barrel: preserve named component and type exports
+export * from "./component-name";
 
 // Direct exports for simple components
 export {Component, type ComponentProps} from "./component";
 
 // Always export variants
-export {componentVariants, type ComponentVariants} from "./component.styles";
+export {componentVariants, type ComponentVariants} from "@heroui/styles";
 ```
 
 #### 3. **Component Structure for Compound Components**:
@@ -211,41 +254,42 @@ export {componentVariants, type ComponentVariants} from "./component.styles";
 // Context for sharing state/styles
 const ComponentContext = createContext<{slots?: ReturnType<typeof componentVariants>}>({});
 
-// Root component wraps with context
-const ComponentRoot = React.forwardRef<...>(({children, className, ...props}, ref) => {
+// Root component wraps with context (React 19: ref is a regular prop)
+const ComponentRoot = ({children, className, ref, ...props}: ComponentPropsWithRef<"div">) => {
   const slots = React.useMemo(() => componentVariants({...}), [...]);
+  const contextValue = React.useMemo(() => ({slots}), [slots]);
 
   return (
-    <ComponentContext value={{slots}}>
-      <ReactAriaComponent ref={ref} className={composeTwRenderProps(className, slots.base())}>
+    <ComponentContext value={contextValue}>
+      <ReactAriaComponent {...props} ref={ref} className={composeTwRenderProps(className, slots.base())}>
         {children}
       </ReactAriaComponent>
     </ComponentContext>
   );
-});
+};
 
 // Child components consume context
-const ComponentItem = React.forwardRef<...>(({className, ...props}, ref) => {
+const ComponentItem = ({className, ref, ...props}: ComponentPropsWithRef<"div">) => {
   const {slots} = useContext(ComponentContext);
 
   return (
-    <ReactAriaComponent ref={ref} className={composeTwRenderProps(className, slots?.item())}>
+    <ReactAriaComponent {...props} ref={ref} className={composeTwRenderProps(className, slots?.item())}>
       {props.children}
     </ReactAriaComponent>
   );
-});
+};
 
-// Export pattern
-export {ComponentRoot as Root, ComponentItem as Item, ...};
+// Named parts are also exported alongside the compound component
+export {ComponentRoot, ComponentItem};
 ```
 
 #### 4. **Key Implementation Details**:
 
 1. **Styling with Tailwind Variants**:
    - Styles defined in `.styles.ts` files using `tv()` function from `tailwind-variants`
-   - **IMPORTANT**: Always import from `tailwind-variants`, never from `@heroui/standard` (which doesn't exist)
+   - **IMPORTANT**: Always import from `tailwind-variants`, never from `@heroui/standard` (the workspace package for shared tooling configs)
    - **CRITICAL**: tailwind-variants already includes `twMerge` functionality, so NEVER manually use `twMerge`
-   - **RULE**: All component styles MUST be defined in separate `.styles.ts` files, NOT in the component implementation files
+   - **RULE**: Variant mappings belong in `.styles.ts` files under `packages/styles/src/components/`; BEM declarations belong in `packages/styles/components/*.css`. Keep component styling out of implementation files
    - Component implementation files (`.tsx`) should only contain logic and React Aria primitives
    - Example imports:
      ```typescript
@@ -258,7 +302,7 @@ export {ComponentRoot as Root, ComponentItem as Item, ...};
 
 2. **Component Features**:
    - Built on React Aria Components for accessibility
-   - Use `forwardRef` for all components
+   - Accept `ref` as a regular prop (React 19) — do not use `forwardRef`
    - Display names follow: `HeroUI.ComponentName` or `HeroUI.Component.SubPart`
    - Support render props from React Aria when available
 
@@ -286,10 +330,14 @@ export {ComponentRoot as Root, ComponentItem as Item, ...};
    - Switch, RadioGroup, Radio, Slider (and Track, Thumb, Output)
    - Popover, Tooltip, Tabs (and Tab, TabList, TabPanel)
    - Link, Menu, MenuItem, Accordion (DisclosureGroup)
+   - Input, TextArea, Label, Text, OverlayArrow
 
    **Components that ONLY accept string className** (pass className directly):
-   - Label, Text, Input, TextArea
-   - Heading, Dialog, OverlayArrow
+   - Heading, Dialog
+
+   As of RAC 1.21.1, `Input` and `TextArea` type `className` as `ClassNameOrFunction`, and `Label`
+   and `Text` extend `DOMRenderProps` — all four accept render props. Upstream keeps widening this,
+   so check the installed `react-aria-components` types instead of trusting this list.
 
    **Usage examples**:
 
@@ -300,16 +348,16 @@ export {ComponentRoot as Root, ComponentItem as Item, ...};
    />
 
    // For string-only components - pass className directly
-   <LabelPrimitive
-     className={slots?.label({className})}
+   <HeadingPrimitive
+     className={slots?.heading({className})}
    />
    // OR
-   <LabelPrimitive
-     className={labelVariants({size, variant, className})}
+   <HeadingPrimitive
+     className={headingVariants({className})}
    />
    ```
 
-   **How to check**: If unsure, check the React Aria docs or try both approaches - TypeScript will error if a component doesn't support render props
+   **How to check**: Inspect the installed primitive's resolved `className` type. Heading and Dialog explicitly override it with `string` even though they extend `DOMRenderProps`; inheritance alone does not establish render-prop support.
 
 6. **Composition Pattern with Existing Components**:
 
@@ -361,24 +409,11 @@ export {ComponentRoot as Root, ComponentItem as Item, ...};
 
 ### Current Components
 
-- `accordion`: Collapsible content sections
-- `alert`: Alert messages with compound components
-- `avatar`: User avatars with Radix UI
-- `button`: Button with variants and sizes
-- `checkbox`: Checkbox with compound components (uses external Label/Description)
-- `chip`: Small informational badges
-- `description`: Description text for form fields
-- `field-error`: Error messages for form fields
-- `fieldset`: Form field grouping components (Fieldset, Legend, FieldGroup, Field, CheckboxField)
-- `label`: Label text for form fields
-- `link`: Styled anchor links
-- `menu`: Dropdown menu system
-- `popover`: Popover overlays
-- `spinner`: Loading indicators
-- `tabs`: Tab navigation
-- `typography`: Typography component for headings, body copy, and prose
-- `textfield`: Text input field with compound components
-- `tooltip`: Hover tooltips
+**Completed**: accordion, alert, alert-dialog, autocomplete, avatar, avatar-group, badge, breadcrumbs, button, button-group, calendar, card, checkbox, checkbox-group, chip, close-button, color-area, color-field, color-picker, color-slider, color-swatch, color-swatch-picker, combo-box, date-field, date-picker, date-range-picker, description, disclosure, disclosure-group, drawer, dropdown, empty-state, error-message, field-error, fieldset, form, header, input, input-group, input-otp, kbd, label, link, list-box, list-box-item, list-box-section, menu, menu-item, menu-section, meter, modal, number-field, pagination, popover, progress-bar, progress-circle, radio, radio-group, range-calendar, scroll-shadow, search-field, select, separator, sheet, skeleton, slider, spinner, surface, switch, switch-group, table, tabs, tag, tag-group, textarea, textfield, time-field, toast, toggle-button, toggle-button-group, toolbar, tooltip, typography
+
+**In Progress**: calendar-year-picker
+
+> Source of truth: `packages/react/src/components/index.ts`.
 
 ## Development Workflow
 
@@ -461,17 +496,27 @@ This workflow ensures thorough understanding, proper planning, and high-quality 
    ```
 
    This script will:
-   - Create all necessary files with proper structure
+   - Create starter component, styles, story, and barrel files
    - Add the export to `src/components/index.ts`
-   - Generate boilerplate following HeroUI patterns
-   - Set up the component with TypeScript and proper exports
+   - Generate TypeScript boilerplate that still needs the migration steps below
+
+   The scaffold still emits legacy patterns. Complete these migration steps:
+   - Move `<component-name>.styles.ts` to `packages/styles/src/components/<component-name>/`; replace utility-based variants with BEM mappings and use `componentNameVariants` / `ComponentNameVariants` naming.
+   - Add the styles directory's `index.ts` and export it from `packages/styles/src/components/index.ts`.
+   - Create `packages/styles/components/<component-name>.css` and register it in `packages/styles/components/index.css`, after any shared primitives it overrides.
+   - Update component imports and React barrel re-exports to use `@heroui/styles` instead of the generated local styles path.
+   - Replace generated `forwardRef` with React 19 ref-as-prop handling, choose the appropriate React Aria primitive, and forward remaining DOM/ARIA/event props.
+   - Add documented `data-slot` hooks, named compound exports where appropriate, current Storybook examples, and behavioral tests (SSR/browser when the risk criteria apply).
 
    After creating the component:
 
    ```bash
-   # Build to update package.json exports automatically
+   # Return to the repository root and build styles before React via Turbo
+   cd ../..
    pnpm build
    ```
+
+   Development package exports point to source. Building produces `dist/`; React's `prepack` hook runs `clean-package` and `scripts/update-exports.mjs` to generate published exports during `pnpm pack`. The `postpack` hook restores the development manifest.
 
    **Implementation Steps**:
    - Study existing HeroUI components (accordion, alert) to understand the compound pattern
@@ -485,30 +530,36 @@ This workflow ensures thorough understanding, proper planning, and high-quality 
    - Define styles in separate `.styles.ts` file with slot system
    - Add "use client" directive at the top of component file
    - Create comprehensive Storybook stories showing all variants and compositions
-   - Follow the export pattern: `export * as ComponentName from "./component-name"`
+   - Use named `Object.assign` exports in component barrels and `export * from "./component-name"` in the package component barrel
 
    **Example Transformation**:
 
    ```typescript
-   // React Aria: Single component with props
-   <CheckboxGroup label="Options" value={selected} onChange={setSelected}>
+   // React Aria: Group with a label and checkbox children
+   <CheckboxGroup value={selected} onChange={setSelected}>
+     <Label>Options</Label>
      <Checkbox value="1">Option 1</Checkbox>
    </CheckboxGroup>
 
-   // HeroUI: Compound pattern
-   <CheckboxGroup value={selected} onValueChange={setSelected}>
-     <CheckboxGroup.Label>Options</CheckboxGroup.Label>
-     <CheckboxGroup.Item value="1">
-       <CheckboxGroup.Indicator />
-       <CheckboxGroup.Label>Option 1</CheckboxGroup.Label>
-     </CheckboxGroup.Item>
+   // HeroUI: Compose shared primitives with the group's RAC onChange callback
+   <CheckboxGroup value={selected} onChange={setSelected}>
+     <Label>Options</Label>
+     <Checkbox value="1">
+       <Checkbox.Control>
+         <Checkbox.Indicator />
+       </Checkbox.Control>
+       <Checkbox.Content>
+         <Label>Option 1</Label>
+       </Checkbox.Content>
+     </Checkbox>
    </CheckboxGroup>
    ```
 
    **Example of a compound component exports**
 
    ```typescript
-   const CompoundAccordion = Object.assign(Accordion, {
+   export const Accordion = Object.assign(AccordionRoot, {
+     Root: AccordionRoot,
      Item: AccordionItem,
      Heading: AccordionHeading,
      Trigger: AccordionTrigger,
@@ -518,25 +569,38 @@ This workflow ensures thorough understanding, proper planning, and high-quality 
    });
 
    export type {
-     AccordionProps,
+     AccordionRootProps,
+     AccordionRootProps as AccordionProps,
      AccordionItemProps,
+     AccordionHeadingProps,
      AccordionTriggerProps,
      AccordionPanelProps,
      AccordionIndicatorProps,
      AccordionBodyProps,
-   };
+   } from "./accordion";
 
-   export default CompoundAccordion;
+   export {
+     AccordionRoot,
+     AccordionItem,
+     AccordionHeading,
+     AccordionTrigger,
+     AccordionPanel,
+     AccordionIndicator,
+     AccordionBody,
+   };
+   export {accordionVariants, type AccordionVariants} from "@heroui/styles";
    ```
 
-   **IMPORTANT**: The compound component should be exported as the default export.
+   **IMPORTANT**: Use named exports, including `.Root`. Also expose the compound props type namespace (`Accordion.Props`, `Accordion.ItemProps`, etc.); see `packages/react/src/components/accordion/index.ts` for the complete implementation.
 
 2. **Testing**:
-   - Run `pnpm test` for all tests
-   - Run `pnpm test <component>` for specific component
-   - Ensure all new features have tests
+   - Follow Behavioral tests conventions above (semantics-first, `setupUser`, `data-*` state hooks)
+   - Run `pnpm test` for jsdom + browser; filter with `pnpm --filter @heroui/react exec vitest run <name>`
+   - Place tests under `packages/react/tests/components/<name>/` (`*.test.tsx` / `*.ssr.test.tsx` / `*.browser.test.tsx`, optional `fixtures.tsx`)
+   - Prefer arrow functions for harness helpers and test fixtures
 
 3. **Documentation**:
+   - Read [apps/docs/AGENTS.md](apps/docs/AGENTS.md) and applicable nested guidance before editing the docs app. Consult the relevant bundled Next.js guide under `apps/docs/node_modules/next/dist/docs/` before writing code.
    - Docs live in `apps/docs/content/`
    - Uses MDX format
    - HeroUI components are pre-imported
@@ -654,7 +718,7 @@ This workflow ensures thorough understanding, proper planning, and high-quality 
 
 ## Library Documentation with Context7 MCP
 
-**IMPORTANT**: We have the Context7 MCP server available (https://github.com/upstash/context7) for accessing up-to-date library documentation.
+Context7 MCP availability depends on the environment. Discover the installed tools and their schemas before invoking them. If unavailable, use installed types/source and official documentation for the repository's dependency versions.
 
 ### When to Use Context7
 
@@ -667,9 +731,9 @@ Use Context7 MCP when working with external libraries, especially:
 
 ### How to Use Context7
 
-1. First, resolve the library ID using `mcp__context7__resolve-library-id`
-2. Then fetch documentation using `mcp__context7__get-library-docs` with the resolved ID
-3. This ensures you're always working with the latest documentation rather than outdated information
+1. If Context7 is available, resolve the library ID using its exposed lookup tool
+2. Fetch or query documentation using the exposed documentation tool and resolved ID; tool names can vary by installation
+3. Check examples against the installed dependency versions before applying them
 
 ### Example Usage Areas
 
@@ -681,11 +745,11 @@ Use Context7 MCP when working with external libraries, especially:
 
 ## GitHub Repository Search with Grep MCP
 
-**IMPORTANT**: We have the Grep MCP server available for searching over a million public GitHub repositories to find real-world code examples and patterns.
+Grep MCP is optional. If available, inspect its current search tool schema before using it. Otherwise use local `rg` searches, installed dependency source, and official examples; do not assume a specific MCP server is configured.
 
 ### When to Use Grep MCP
 
-Use the Grep MCP (`mcp__grep__searchGitHub`) when tackling complex problems that require:
+When available, use Grep MCP's GitHub search tool for complex problems that require:
 
 - **Real-world implementation examples**: Finding how other developers solve similar problems
 - **Best practices and patterns**: Discovering production-ready code patterns
@@ -746,10 +810,10 @@ When working with HeroUI CSS components, follow these critical patterns:
 
 #### Default Size Implementation
 
-**REQUIRED**: All CSS components MUST follow the default size pattern:
+**REQUIRED**: CSS components with size variants MUST follow the default size pattern:
 
 1. **Base classes** include default dimensions equivalent to `--md` variant
-2. **Medium variant** (`--md`) is an empty class with explanatory comment
+2. **Medium variant** (`--md`) avoids duplicate dimensions; supporting custom properties are allowed
 3. **Size variants** override the base defaults
 
 **Template for CSS components with size variants:**
@@ -798,8 +862,7 @@ When working with HeroUI CSS components, follow these critical patterns:
   }
 
   /* Focus states */
-  &:focus-visible,
-  &:focus:not(:focus-visible),
+  &:focus-visible:not([data-focused]),
   &[data-focus-visible="true"] {
     outline: 2px solid var(--focus);
     outline-offset: 2px;
@@ -807,10 +870,12 @@ When working with HeroUI CSS components, follow these critical patterns:
 }
 ```
 
+For RAC-managed controls, use `data-focus-visible` as the authority and guard the native fallback with `:not([data-focused])`, as in `button.css`. Do not add `:focus:not(:focus-visible)` to keyboard focus-ring rules. Follow each primitive's state hooks; text-field focus styling can intentionally differ.
+
 #### Component Examples
 
 - **button.css**: Base has `h-10 md:h-9`, empty `.button--md` variant
-- **avatar.css**: Base has `size-10`, empty `.avatar--md` variant
+- **avatar.css**: Base has `size-10`; `.avatar--md` sets `--avatar-size` without duplicating layout styles
 - **spinner.css**: Base has `size-6`, empty `.spinner--md` variant
 
 These patterns ensure components never appear broken and maintain consistency across the design system.

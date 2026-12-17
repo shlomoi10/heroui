@@ -9,6 +9,7 @@ export type ContentType = "all" | "components" | "patterns";
 export const LLMS_TEXT_HEADERS = {
   "Cache-Control": "public, s-maxage=3600, stale-while-revalidate=86400",
   "Content-Type": "text/plain; charset=utf-8",
+  "X-Robots-Tag": "noindex, nofollow",
 } as const;
 
 export function getPlatformFromPage(page: Page): Platform {
@@ -78,6 +79,21 @@ export function generateIndexHeader(): string[] {
   const nativeUrl = "/native/llms.txt";
   const reactAbsoluteUrl = formatAbsoluteUrl(reactUrl);
   const nativeAbsoluteUrl = formatAbsoluteUrl(nativeUrl);
+  const agentResources = [
+    ["HeroUI OpenAPI specification", "/openapi.json"],
+    ["HeroUI Docs Agent API", "/api/agent"],
+    ["HeroUI Agent API health", "/api/agent/health"],
+    ["HeroUI Agent API search", "/api/agent/search"],
+    ["HeroUI Agent API page retrieval", "/api/agent/page"],
+    ["HeroUI API catalog", "/.well-known/api-catalog"],
+    ["HeroUI MCP discovery handshake", "/.well-known/mcp"],
+    ["HeroUI MCP server card", "/.well-known/mcp/server-card.json"],
+    ["HeroUI React MCP documentation", "/docs/react/getting-started/mcp-server"],
+    ["HeroUI React default theme DESIGN.md", "/react/DESIGN.md"],
+    ["HeroUI Native MCP documentation", "/docs/native/getting-started/mcp-server"],
+    ["HeroUI Native default theme DESIGN.md", "/native/DESIGN.md"],
+    ["HeroUI CLI documentation", "/docs/react/getting-started/cli"],
+  ] as const;
 
   return [
     "# HeroUI v3 Documentation",
@@ -106,6 +122,18 @@ export function generateIndexHeader(): string[] {
     `- **React (Web)**: [${reactUrl}](${reactAbsoluteUrl}) - React component library for web applications`,
     `- **React Native**: [${nativeUrl}](${nativeAbsoluteUrl}) - React Native component library for mobile applications`,
     "",
+    "## HeroUI Agent and Developer Resources",
+    "",
+    "HeroUI v3 web and mobile libraries are free, open-source software. The public docs agent API and existing MCP packages are read-only and require no account or paid plan.",
+    "",
+    ...agentResources.map(([title, path]) => `- [${title}](${formatAbsoluteUrl(path)})`),
+    "",
+    "## HeroUI Trust Pages",
+    "",
+    `- [About HeroUI](${formatAbsoluteUrl("/about")})`,
+    `- [Contact HeroUI](${formatAbsoluteUrl("/contact")})`,
+    `- [HeroUI Privacy](${formatAbsoluteUrl("/privacy")})`,
+    "",
     "## Documentation Index",
     "",
   ];
@@ -114,6 +142,7 @@ export function generateIndexHeader(): string[] {
 export function generatePlatformIndexHeader(platform: Platform): string[] {
   const platformName = platform.charAt(0).toUpperCase() + platform.slice(1);
   const isReact = platform === "react";
+  const designMdUrl = isReact ? "/react/DESIGN.md" : "/native/DESIGN.md";
   const techStack = isReact
     ? "[Tailwind CSS v4](https://tailwindcss.com/) and [React Aria Components](https://react-spectrum.adobe.com/react-aria/)"
     : "[Tailwind v4](https://tailwindcss.com/) via [Uniwind](https://uniwind.dev/) and modern mobile development technologies";
@@ -131,6 +160,10 @@ export function generatePlatformIndexHeader(platform: Platform): string[] {
     "- Accessible - Built with accessibility best practices",
     "- Flexible - Customizable components with predictable patterns",
     "- Developer-friendly - Fully typed APIs and excellent autocompletion",
+    "",
+    "## Agent Resources",
+    "",
+    `- [Default theme DESIGN.md](${formatAbsoluteUrl(designMdUrl)}) - Visual language and implementation guidance for coding agents`,
     "",
     "## Documentation Index",
     "",

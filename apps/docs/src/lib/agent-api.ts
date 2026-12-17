@@ -11,6 +11,7 @@ import {
 import {source} from "@/lib/source";
 
 export type AgentSearchPlatform = "react" | "native" | "all";
+export type AgentDocsLocale = "cn" | "en";
 
 export type AgentSearchResult = {
   description: string;
@@ -47,6 +48,25 @@ function normalizeSearchText(value: string): string {
   return value.trim().toLowerCase();
 }
 
+function searchTerms(value: string): string[] {
+  return [...new Set(normalizeSearchText(value).match(/[\p{L}\p{N}]+/gu) ?? [])];
+}
+
+function searchScore(page: Page, terms: string[]): number {
+  const title = page.data.title.toLowerCase();
+  const url = page.url.toLowerCase();
+  const description = (page.data.description ?? "").toLowerCase();
+
+  return terms.reduce(
+    (score, term) =>
+      score +
+      (title === term ? 20 : title.includes(term) ? 8 : 0) +
+      (url.includes(term) ? 6 : 0) +
+      (description.includes(term) ? 2 : 0),
+    0,
+  );
+}
+
 function pageToSearchResult(page: Page): AgentSearchResult {
   return {
     description: page.data.description ?? "",
@@ -60,35 +80,29 @@ export function searchAgentDocs(
   query: string,
   platform: AgentSearchPlatform = "all",
   limit = DEFAULT_LIMIT,
+  locale: AgentDocsLocale = "en",
 ): AgentSearchResult[] {
   const normalizedQuery = normalizeSearchText(query);
 
   if (!normalizedQuery) return [];
 
-  const pages = filterPagesByPlatform(filterExcludedPages(source.getPages()), platform);
+  const terms = searchTerms(normalizedQuery);
+  const pages = filterPagesByPlatform(filterExcludedPages(source.getPages(locale)), platform);
 
   return pages
-    .filter((page) => {
-      const haystack = [
-        page.data.title,
-        page.data.description ?? "",
-        page.url,
-        page.slugs.join(" "),
-      ]
-        .join(" ")
-        .toLowerCase();
-
-      return haystack.includes(normalizedQuery);
-    })
+    .map((page) => ({page, score: searchScore(page, terms)}))
+    .filter(({score}) => score > 0)
+    .sort((left, right) => right.score - left.score)
     .slice(0, limit)
-    .map(pageToSearchResult);
+    .map(({page}) => pageToSearchResult(page));
 }
 
 export function listAgentComponents(
   platform: Exclude<AgentSearchPlatform, "all"> = "react",
   limit = MAX_LIMIT,
+  locale: AgentDocsLocale = "en",
 ): AgentSearchResult[] {
-  return filterPagesByPlatform(filterExcludedPages(source.getPages()), platform)
+  return filterPagesByPlatform(filterExcludedPages(source.getPages(locale)), platform)
     .filter(isComponentPage)
     .slice(0, limit)
     .map(pageToSearchResult);
@@ -118,7 +132,10 @@ export function normalizeDocsUrl(value: string): string | null {
   return pathname;
 }
 
-export async function getAgentDocPage(value: string): Promise<AgentPageResult | null> {
+export async function getAgentDocPage(
+  value: string,
+  locale: AgentDocsLocale = "en",
+): Promise<AgentPageResult | null> {
   const pathname = normalizeDocsUrl(value);
 
   if (!pathname) return null;
@@ -127,7 +144,7 @@ export async function getAgentDocPage(value: string): Promise<AgentPageResult | 
     .replace(/^\/docs\//, "")
     .split("/")
     .filter(Boolean);
-  const page = source.getPage(slug);
+  const page = source.getPage(slug, locale);
 
   if (!page) return null;
 

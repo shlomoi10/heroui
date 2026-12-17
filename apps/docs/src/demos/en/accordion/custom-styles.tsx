@@ -1,9 +1,9 @@
 import {ChevronDown} from "@gravity-ui/icons";
-import {Accordion, cn} from "@heroui/react";
+import {Accordion} from "@heroui/react";
 
 const items = [
   {
-    content: "Stay informed about your account activity with real-time notifications. ",
+    content: "Stay informed about your account activity with real-time notifications.",
     iconUrl: "https://heroui-assets.nyc3.cdn.digitaloceanspaces.com/docs/3dicons/bell-small.png",
     subtitle: "Receive account activity updates",
     title: "Set Up Notifications",
@@ -11,7 +11,7 @@ const items = [
   {
     content: "Enhance your browsing experience by installing our official browser extension",
     iconUrl: "https://heroui-assets.nyc3.cdn.digitaloceanspaces.com/docs/3dicons/compass-small.png",
-    subtitle: "Connect you browser to your account",
+    subtitle: "Connect your browser to your account",
     title: "Set up Browser Extension",
   },
   {
@@ -30,14 +30,10 @@ export function CustomStyles() {
       {items.map((item, index) => (
         <Accordion.Item
           key={index}
-          className={cn(
-            "group/item",
-            "first:[&_[data-slot=accordion-trigger]]:rounded-t-2xl", // First trigger we want to round the top
-            "last:[&:not(:has([data-slot=accordion-trigger][aria-expanded='true']))_[data-slot=accordion-trigger]]:rounded-b-2xl", // Last trigger we want to round the bottom
-          )}
+          className="group/item first:**:data-[slot=accordion-trigger]:rounded-t-2xl last:[&:not(:has([data-slot=accordion-trigger][aria-expanded='true']))_[data-slot=accordion-trigger]]:rounded-b-2xl"
         >
           <Accordion.Heading>
-            <Accordion.Trigger className="hover:bgsurface group flex items-center gap-2 transition-none">
+            <Accordion.Trigger className="group flex items-center gap-2 transition-none hover:bg-surface">
               {item.iconUrl ? (
                 <img
                   alt={item.title}

@@ -7,7 +7,7 @@ import {disclosureGroupVariants} from "@heroui/styles";
 import React, {createContext} from "react";
 import {DisclosureGroup as DisclosureGroupPrimitive} from "react-aria-components/DisclosureGroup";
 
-import {composeTwRenderProps} from "../../utils/compose";
+import {useResolvedClassName} from "../../utils/compose";
 
 /* -------------------------------------------------------------------------------------------------
  * Disclosure Group Context
@@ -27,18 +27,22 @@ interface DisclosureGroupRootProps
 const DisclosureGroupRoot = ({children, className, ...props}: DisclosureGroupRootProps) => {
   const slots = React.useMemo(() => disclosureGroupVariants({}), []);
 
+  const contextValue = React.useMemo(() => ({slots}), [slots]);
+
   return (
-    <DisclosureGroupContext value={{slots}}>
+    <DisclosureGroupContext value={contextValue}>
       <DisclosureGroupPrimitive
         data-slot="disclosure-group"
         {...props}
-        className={composeTwRenderProps(className, slots.base())}
+        className={useResolvedClassName(className, slots.base())}
       >
-        {(values) => <>{typeof children === "function" ? children(values) : children}</>}
+        {children}
       </DisclosureGroupPrimitive>
     </DisclosureGroupContext>
   );
 };
+
+DisclosureGroupRoot.displayName = "HeroUI.DisclosureGroup";
 
 /* -------------------------------------------------------------------------------------------------
  * Exports

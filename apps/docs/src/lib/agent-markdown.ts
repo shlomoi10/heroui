@@ -1,3 +1,5 @@
+import {i18n} from "@/lib/i18n";
+
 type AcceptEntry = {
   mediaType: string;
   q: number;
@@ -80,7 +82,12 @@ HeroUI is the modern UI library for web and mobile, built to help teams move fas
 - [Full LLM documentation](${baseUrl}/llms-full.txt)
 - [React LLM documentation](${baseUrl}/react/llms-full.txt)
 - [Native LLM documentation](${baseUrl}/native/llms-full.txt)
+- [HeroUI React default theme DESIGN.md](${baseUrl}/react/DESIGN.md)
+- [HeroUI Native default theme DESIGN.md](${baseUrl}/native/DESIGN.md)
+- [HeroUI OpenAPI specification](${baseUrl}/openapi.json)
+- [HeroUI Docs Agent API](${baseUrl}/api/agent)
 - [API catalog](${baseUrl}/.well-known/api-catalog)
+- [MCP discovery handshake](${baseUrl}/.well-known/mcp)
 - [MCP server card](${baseUrl}/.well-known/mcp/server-card.json)
 - [Agent skills index](${baseUrl}/.well-known/agent-skills/index.json)
 
@@ -90,18 +97,35 @@ HeroUI is the modern UI library for web and mobile, built to help teams move fas
 - [HeroUI Native MCP server](${baseUrl}/docs/native/getting-started/mcp-server)
 - [HeroUI React Agent Skills](${baseUrl}/docs/react/getting-started/agent-skills)
 - [HeroUI Native Agent Skills](${baseUrl}/docs/native/getting-started/agent-skills)
+- [HeroUI CLI](${baseUrl}/docs/react/getting-started/cli)
+
+## About HeroUI
+
+- [About HeroUI](${baseUrl}/about)
+- [Contact HeroUI](${baseUrl}/contact)
+- [HeroUI privacy information](${baseUrl}/privacy)
 `;
 }
 
-export function resolveDocsPathToSlug(pathname: string): string[] | null {
-  const normalized = pathname.replace(/\/$/, "");
+const DOCS_PATH_PATTERN = new RegExp(`^(?:/(${i18n.languages.join("|")}))?/docs/(.*)$`);
 
-  if (!normalized.startsWith("/docs/")) return null;
+/** Matches `/docs/...` and its locale-prefixed forms (`/en/docs/...`, `/cn/docs/...`). */
+export function isDocsPath(pathname: string): boolean {
+  return DOCS_PATH_PATTERN.test(pathname);
+}
 
-  const slug = normalized
-    .replace(/^\/docs\//, "")
-    .split("/")
-    .filter(Boolean);
+/**
+ * Resolves a docs URL to the Fumadocs slug and locale it renders. Unprefixed
+ * `/docs/...` paths leave `lang` undefined so the loader uses the default locale.
+ */
+export function resolveDocsPath(pathname: string): {lang?: string; slug: string[]} | null {
+  const match = DOCS_PATH_PATTERN.exec(pathname.replace(/\/$/, ""));
 
-  return slug.length > 0 ? slug : null;
+  if (!match) return null;
+
+  const slug = (match[2] ?? "").split("/").filter(Boolean);
+
+  if (slug.length === 0) return null;
+
+  return match[1] ? {lang: match[1], slug} : {slug};
 }

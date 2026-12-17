@@ -179,6 +179,22 @@ Form field colors are specialized tokens used for inputs, controls, and interact
   }}
 />
 
+## Fill
+
+Fill colors are a translucent inset used for the Tabs track and the `secondary` variant of Input (and fields built on it, like TextArea and SearchField) and InputOTP. They are `--foreground` at low opacity, so they keep the same contrast on `--background` and inside surfaces like cards:
+
+```css
+/* Light theme */
+--fill: color-mix(in oklab, var(--foreground) 4.5%, transparent);
+--fill-hover: color-mix(in oklab, var(--foreground) 7%, transparent);
+
+/* Dark theme (higher, because near-black backgrounds swallow small additions) */
+--fill: color-mix(in oklab, var(--foreground) 9%, transparent);
+--fill-hover: color-mix(in oklab, var(--foreground) 12%, transparent);
+```
+
+Use them with the `bg-fill` and `bg-fill-hover` utilities, or read them with `useThemeColor('fill')`. Custom themes must define both variables, like every other theme variable.
+
 ## Separator
 
 Separator colors are used for dividers, outlines, and subtle boundaries. They exist to structure content and guide the eye without adding noise. Separator colors should remain low contrast and unobtrusive.
@@ -306,6 +322,9 @@ The complete theme definition can be found in ([variables.css](https://github.co
         --default: oklch(94% 0.001 286.375);
         --default-foreground: var(--eclipse);
 
+        --fill: color-mix(in oklab, var(--foreground) 4.5%, transparent);
+        --fill-hover: color-mix(in oklab, var(--foreground) 7%, transparent);
+
         --accent: oklch(0.6204 0.195 253.83);
         --accent-foreground: var(--snow);
 
@@ -361,6 +380,9 @@ The complete theme definition can be found in ([variables.css](https://github.co
         --default: oklch(27.4% 0.006 286.033);
         --default-foreground: var(--snow);
 
+        --fill: color-mix(in oklab, var(--foreground) 9%, transparent);
+        --fill-hover: color-mix(in oklab, var(--foreground) 12%, transparent);
+
         --accent: oklch(0.6204 0.195 253.83);
         --accent-foreground: var(--snow);
 
@@ -401,16 +423,18 @@ The complete theme definition can be found in ([variables.css](https://github.co
 
 ```css
 @layer theme {
-  @variant light {
-    /* Override default colors */
-    --accent: oklch(0.65 0.25 270); /* Custom indigo accent */
-    --success: oklch(0.65 0.15 155);
-  }
+  :root {
+    @variant light {
+      /* Override default colors */
+      --accent: oklch(0.65 0.25 270); /* Custom indigo accent */
+      --success: oklch(0.65 0.15 155);
+    }
 
-  @variant dark {
-    /* Override dark theme colors */
-    --accent: oklch(0.65 0.25 270);
-    --success: oklch(0.75 0.12 155);
+    @variant dark {
+      /* Override dark theme colors */
+      --accent: oklch(0.65 0.25 270);
+      --success: oklch(0.75 0.12 155);
+    }
   }
 }
 ```
@@ -421,14 +445,16 @@ The complete theme definition can be found in ([variables.css](https://github.co
 
 ```css
 @layer theme {
-  @variant light {
-    --info: oklch(0.6 0.15 210);
-    --info-foreground: oklch(0.98 0 0);
-  }
+  :root {
+    @variant light {
+      --info: oklch(0.6 0.15 210);
+      --info-foreground: oklch(0.98 0 0);
+    }
 
-  @variant dark {
-    --info: oklch(0.7 0.12 210);
-    --info-foreground: oklch(0.15 0 0);
+    @variant dark {
+      --info: oklch(0.7 0.12 210);
+      --info-foreground: oklch(0.15 0 0);
+    }
   }
 }
 

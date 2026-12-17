@@ -38,13 +38,19 @@ export function AsynchronousFiltering() {
       </Autocomplete.Trigger>
       <Autocomplete.Popover>
         <Autocomplete.Filter inputValue={list.filterText} onInputChange={list.setFilterText}>
-          <SearchField autoFocus className="sticky top-0 z-10" name="search" variant="secondary">
+          <SearchField
+            autoFocus
+            aria-label="搜索角色"
+            className="sticky top-0 z-10"
+            name="search"
+            variant="secondary"
+          >
             <SearchField.Group>
               <SearchField.SearchIcon />
               <SearchField.Input placeholder="搜索角色…" />
               <Spinner
                 size="sm"
-                className={cn("absolute top-1/2 right-2 -translate-y-1/2", {
+                className={cn("absolute end-2 top-1/2 -translate-y-1/2", {
                   "pointer-events-none opacity-0": !list.isLoading,
                 })}
               />

@@ -132,7 +132,7 @@ const TemplateWithCustomContent = (props: Popover["ContentProps"]) => {
               </div>
             </Popover.Heading>
             <div>
-              <p className="pl-px text-sm">
+              <p className="ps-px text-sm">
                 Design Engineer, @hero_ui lover she/her. SF Bay Area&nbsp;
                 <span aria-label="confetti" role="img">
                   🎉
@@ -218,11 +218,9 @@ const CardWithHelptextTemplate = (props: Popover["ContentProps"]) => (
       <div className="flex items-center gap-2">
         <Card.Title>Card Title</Card.Title>
         <Popover>
-          <Popover.Trigger aria-label="Help information">
-            <Button isIconOnly aria-label="Help" size="sm" variant="ghost">
-              <Icon className="text-muted" icon="gravity-ui:circle-info" />
-            </Button>
-          </Popover.Trigger>
+          <Button isIconOnly aria-label="Help" size="sm" variant="ghost">
+            <Icon className="text-muted" icon="gravity-ui:circle-info" />
+          </Button>
           <Popover.Content {...props} className="max-w-[200px]" placement="right">
             <Popover.Dialog>
               <Popover.Arrow />

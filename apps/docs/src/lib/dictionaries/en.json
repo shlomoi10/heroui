@@ -1,24 +1,5 @@
 {
   "home": {
-    "releaseBadges": [
-      {
-        "label": "HeroUI React v3.2.2 — patch release",
-        "href": "/docs/react/releases/v3-2-2",
-        "date": "2026-07-06"
-      },
-      {
-        "label": "HeroUI Native v1.0.5 — patch release",
-        "href": "/docs/native/releases/v1-0-5",
-        "date": "2026-07-02"
-      }
-    ],
-    "titleMain": "Beautiful by default.",
-    "titleMuted": "Customizable by design.",
-    "description": "HeroUI is the modern UI library for web and mobile, built to help you move fast, stay consistent, and deliver delightful user experiences.",
-    "getStarted": "Get started",
-    "viewComponents": "View components",
-    "githubStarsPrefix": "Open source with",
-    "githubStarsSuffix": "stars",
     "demo": {
       "proTemplate": "Available in Pro as template",
       "themeBuilder": "Open in theme builder"
@@ -43,29 +24,11 @@
     "description": "Sorry, the page you're looking for could not be found.",
     "returnHome": "Return Home"
   },
-  "blog": {
-    "heading": "Blog",
-    "metaTitle": "Blog | HeroUI",
-    "metaDescription": "Guides, tutorials, and resources for building modern React applications with HeroUI. Comparisons, best practices, and more.",
-    "categoriesAriaLabel": "Blog categories",
-    "categories": {
-      "all": "All",
-      "tutorial": "Guides",
-      "comparison": "Comparisons",
-      "native": "Native",
-      "uiLibraries": "Resources"
-    },
-    "latestPosts": "Latest Posts",
-    "emptyState": "No posts found for this category.",
-    "backToBlog": "Back to Blog",
-    "relatedPosts": "Related Posts"
-  },
-  "showcase": {
-    "heading": "Showcase",
-    "description": "Explore interactive examples showcasing HeroUI components in real-world scenarios."
-  },
   "footer": {
-    "allRightsReserved": "All rights reserved."
+    "about": "About",
+    "allRightsReserved": "All rights reserved.",
+    "contact": "Contact",
+    "privacy": "Privacy"
   },
   "newsletter": {
     "label": "Hero Newsletter",
@@ -88,12 +51,32 @@
   },
   "searchDialog": {
     "placeholder": "What are you searching for?",
-    "jumpTo": "Jump to"
+    "jumpTo": "Jump to",
+    "filters": {
+      "all": "All",
+      "components": "Components",
+      "guides": "Guides",
+      "pro": "Pro"
+    },
+    "groups": {
+      "components": "Components",
+      "guides": "Guides",
+      "sections": "Sections",
+      "pro": "Pro",
+      "suggested": "Suggested"
+    },
+    "askAiAbout": "Ask AI about",
+    "noResults": "No results found",
+    "hintNavigate": "Navigate",
+    "hintOpen": "Open",
+    "hintAskAi": "Ask AI",
+    "switchFramework": "Search {framework} docs instead"
   },
   "componentLinks": {
     "source": "Source",
     "stylesSource": "Styles source",
-    "themeSource": "Theme source"
+    "themeSource": "Theme source",
+    "resources": "Resources"
   },
   "copyPrompt": {
     "copy": "Copy prompt",
@@ -114,7 +97,52 @@
     "androidComingSoonLabel": "Android version coming soon",
     "androidComingSoon": "Android · Coming soon"
   },
+  "proBanner": {
+    "close": "Close",
+    "default": {
+      "headerTitle": "HeroUI Pro is live",
+      "headerDetail": "Components, templates & AI tooling",
+      "heroLabel": "Now available",
+      "cardTitle": "Build faster with HeroUI Pro",
+      "cardDescription": "Components, templates, and AI tooling for React and React Native. Made for teams that care about the details.",
+      "cta": "Explore Pro"
+    },
+    "discount": {
+      "headerTitle": "Launch discount is live!",
+      "headerCountdown": "{percent}% off ends in",
+      "headerCountdownCompact": "{percent}% off in",
+      "cardCountdown": "Ends in",
+      "cardTitle": "HeroUI Pro launch discount is live!",
+      "cardDescription": "More components, charts, advanced MCP & Skills, and a complete theme builder. Get your license now at a discounted price for a limited time.",
+      "cta": "Get Pro deal"
+    },
+    "blackFriday": {
+      "dayLabel": "Black Friday",
+      "weekLabel": "Black Friday week",
+      "headline": "{percent}% off",
+      "endsIn": "Ends in",
+      "cardTitle": "Build faster with HeroUI Pro",
+      "cardDescription": "Components, templates, and AI tooling for React and React Native. Use the code at checkout.",
+      "code": "Code",
+      "copy": "Copy",
+      "copied": "Copied",
+      "copyLabel": "Copy {code}",
+      "copiedLabel": "Copied {code}",
+      "copiedAnnouncement": "{code} copied to clipboard.",
+      "copyError": "Couldn't copy. Copy the code by hand.",
+      "cta": "Get the deal"
+    },
+    "units": {
+      "days": "d",
+      "hours": "h",
+      "minutes": "m",
+      "seconds": "s"
+    }
+  },
   "themes": {
+    "heading": "Theme Builder",
+    "metaTitle": "HeroUI Theme Builder – Customize React UI",
+    "metaDescription": "Customize HeroUI React themes visually. Tune colors, typography, and radius, preview components live, and copy production-ready HeroUI CSS variables.",
     "theme": "Theme",
     "custom": "Custom",
     "designTheme": "Design theme",
@@ -206,7 +234,8 @@
       "dashboard": "Dashboard",
       "mail": "Mail",
       "chat": "Chat",
-      "finances": "Finances"
+      "finances": "Finances",
+      "crm": "CRM"
     }
   },
   "demos": {
@@ -311,6 +340,10 @@
     "askWithUrl": "Read {url}, I want to ask questions about it.",
     "askFallback": "I want to ask questions about this documentation.",
     "items": {
+      "copyPage": {
+        "title": "Copy page",
+        "description": "Copy page as Markdown for LLMs"
+      },
       "markdown": {
         "title": "View as Markdown",
         "description": "View page as Markdown format"
@@ -331,6 +364,44 @@
         "title": "Open in Claude",
         "description": "Ask questions about this page"
       }
+    }
+  },
+  "codeBlock": {
+    "viewCode": "View code",
+    "hideCode": "Hide code"
+  },
+  "demoControls": {
+    "show": "Show controls",
+    "hide": "Hide controls",
+    "label": "Controls",
+    "reset": "Reset",
+    "unset": "Default"
+  },
+  "componentsIndex": {
+    "all": "All",
+    "free": "Free",
+    "pro": "Pro",
+    "filterLabel": "Filter components",
+    "licenseLabel": "License",
+    "noResults": "No components match “{query}”.",
+    "categories": {
+      "buttons": "Buttons",
+      "forms": "Forms",
+      "date-and-time": "Date and Time",
+      "navigation": "Navigation",
+      "overlays": "Overlays",
+      "collections": "Collections",
+      "controls": "Controls",
+      "feedback": "Feedback",
+      "layout": "Layout",
+      "media": "Media",
+      "pickers": "Pickers",
+      "typography": "Typography",
+      "data-display": "Data Display",
+      "charts": "Charts",
+      "ai": "AI",
+      "colors": "Colors",
+      "utilities": "Utilities"
     }
   }
 }

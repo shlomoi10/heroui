@@ -1,11 +1,16 @@
 import {readdir, stat} from "fs/promises";
 import {join} from "path";
 
+import {DOCS_FRAMEWORK_LANDING_PATHS, DOCS_ROOT_LANDING_PATH} from "./src/lib/docs-landing";
+
 type Redirect = {
   source: string;
   destination: string;
-  permanent: boolean;
-};
+  has?: Array<{type: "host"; value: string}>;
+} & (
+  | {permanent: boolean; statusCode?: never}
+  | {permanent?: never; statusCode: 301 | 302 | 303 | 307 | 308}
+);
 
 /**
  * Check if a directory name is a route group (starts with parentheses)
@@ -79,7 +84,7 @@ function localizedDocsRedirect(source: string, destination: string): Redirect[] 
     );
   }
 
-  return [
+  const redirects: Redirect[] = [
     // Locale-prefixed (preserves the visitor's current language).
     {
       destination: `/:lang${destination}`,
@@ -93,6 +98,30 @@ function localizedDocsRedirect(source: string, destination: string): Redirect[] 
       source,
     },
   ];
+
+  // Beta and crawler URLs often append `.mdx`. Send those to the HTML page,
+  // never to a locale-prefixed copy of the removed path.
+  if (!source.includes(":") && !source.endsWith(".mdx")) {
+    redirects.push(...localizedDocsRedirect(`${source}.mdx`, destination));
+  }
+
+  return redirects;
+}
+
+function compactSlug(slug: string): string {
+  return slug.replace(/-/g, "");
+}
+
+const COMPOUND_SUFFIXES = ["input", "box", "group", "field", "button", "picker"] as const;
+
+function hyphenatedSuffixAliases(slug: string): string[] {
+  if (slug.includes("-")) return [];
+
+  return COMPOUND_SUFFIXES.flatMap((suffix) =>
+    slug.endsWith(suffix) && slug.length > suffix.length
+      ? [`${slug.slice(0, -suffix.length)}-${suffix}`]
+      : [],
+  );
 }
 
 /**
@@ -129,6 +158,40 @@ export async function getRedirects(): Promise<Redirect[]> {
   const rootDir = join(process.cwd(), "content/docs/en/react");
   const redirects: Redirect[] = [];
 
+  // Keep the apex domain canonical. This rule is also enforced in the Vercel
+  // project domain configuration, which must route `www` to this deployment for
+  // the application-level permanent status to take effect.
+  redirects.push({
+    destination: "https://heroui.com/:path*",
+    has: [{type: "host", value: "www.heroui.com"}],
+    permanent: true,
+    source: "/:path*",
+  });
+
+  // The default-locale homepage is canonical at the apex, without `/en`.
+  redirects.push({
+    destination: "/",
+    permanent: true,
+    source: "/en",
+  });
+
+  // HeroUI Agents product page lives on heroui.pro. Docs and npm still link to
+  // heroui.com/agents, so send those legacy paths to the live product URL.
+  const agentsProductUrl = "https://heroui.pro/agents";
+
+  redirects.push(
+    {
+      destination: agentsProductUrl,
+      permanent: true,
+      source: "/agents",
+    },
+    {
+      destination: agentsProductUrl,
+      permanent: true,
+      source: "/:lang(en|cn)/agents",
+    },
+  );
+
   // Theme builder redirect - redirect /theme to /themes
   redirects.push({
     destination: "/themes",
@@ -136,33 +199,18 @@ export async function getRedirects(): Promise<Redirect[]> {
     source: "/theme",
   });
 
-  // Blog moved under [lang] for i18n. Redirect legacy /blog and /blog/<slug>
-  // to the default-locale URL so old links keep working.
+  // The showcase pages were removed. Send old links (with or without a locale
+  // prefix) to the React getting-started page instead of a 404.
   redirects.push(
     {
-      destination: "/en/blog",
+      destination: "/en/docs/react/getting-started",
       permanent: true,
-      source: "/blog",
+      source: "/showcase/:id*",
     },
     {
-      destination: "/en/blog/:slug",
+      destination: "/:lang/docs/react/getting-started",
       permanent: true,
-      source: "/blog/:slug",
-    },
-  );
-
-  // Showcase moved under [lang] for i18n. Redirect legacy /showcase and
-  // /showcase/<id> to the default-locale URL so old links keep working.
-  redirects.push(
-    {
-      destination: "/en/showcase",
-      permanent: true,
-      source: "/showcase",
-    },
-    {
-      destination: "/en/showcase/:id",
-      permanent: true,
-      source: "/showcase/:id",
+      source: "/:lang(en|cn)/showcase/:id*",
     },
   );
 
@@ -188,7 +236,7 @@ export async function getRedirects(): Promise<Redirect[]> {
   // Root redirects (bare /docs and locale-prefixed /en/docs, /cn/docs).
   redirects.push(
     {
-      destination: "/en/docs/react/getting-started",
+      destination: `/en${DOCS_ROOT_LANDING_PATH}`,
       permanent: true,
       source: "/docs",
     },
@@ -196,7 +244,7 @@ export async function getRedirects(): Promise<Redirect[]> {
     // Without these, /en/docs and /cn/docs hit the catch-all route with no slug
     // and 404 because there is no content/docs/{locale}/index.mdx.
     {
-      destination: "/:lang/docs/react/getting-started",
+      destination: `/:lang${DOCS_ROOT_LANDING_PATH}`,
       permanent: true,
       source: "/:lang(en|cn)/docs",
     },
@@ -206,10 +254,12 @@ export async function getRedirects(): Promise<Redirect[]> {
   // the site root). Without these, links like /docs/react and /docs/native
   // 404 because there is no content/docs/{react,native}/index.mdx.
   redirects.push(
-    ...localizedDocsRedirects([
-      {destination: "/docs/react/getting-started", source: "/docs/react"},
-      {destination: "/docs/native/getting-started", source: "/docs/native"},
-    ]),
+    ...localizedDocsRedirects(
+      Object.entries(DOCS_FRAMEWORK_LANDING_PATHS).map(([source, destination]) => ({
+        destination,
+        source,
+      })),
+    ),
   );
 
   // Bare /docs/components -> the components index page
@@ -245,6 +295,14 @@ export async function getRedirects(): Promise<Redirect[]> {
         destination: "/docs/react/getting-started/design-principles",
         source: "/docs/design-principles",
       },
+      {
+        destination: "/docs/react/getting-started/colors",
+        source: "/docs/customization/colors",
+      },
+      {
+        destination: "/docs/react/getting-started/colors",
+        source: "/docs/react/customization/colors",
+      },
     ]),
   );
 
@@ -276,6 +334,50 @@ export async function getRedirects(): Promise<Redirect[]> {
 
   redirects.push(...generateRedirects(components, "components"));
 
+  // Legacy v2 component URLs should prefer a current React component page.
+  // If no current component uses that slug, route to its v2 migration guide.
+  // Keep this after the component redirects so current pages win when both exist.
+  const migrationComponentsDir = join(rootDir, "migration/(components)");
+  const migrationComponents = await getMdxFiles(migrationComponentsDir);
+  const currentComponents = new Set(components);
+  const currentByCompact = new Map(
+    components.map((component) => [compactSlug(component), component]),
+  );
+  const migrationOnlyComponents = migrationComponents.filter(
+    (component) =>
+      !currentComponents.has(component) && !currentByCompact.has(compactSlug(component)),
+  );
+
+  redirects.push(
+    ...localizedDocsRedirects(
+      migrationOnlyComponents.flatMap((component) => {
+        const destination = `/docs/react/migration/${component}`;
+
+        return [component, ...hyphenatedSuffixAliases(component)].map((source) => ({
+          destination,
+          source: `/docs/components/${source}`,
+        }));
+      }),
+    ),
+  );
+
+  // Compact legacy slugs whose hyphenated form is a live component
+  // (e.g. /docs/components/listbox -> /docs/react/components/list-box).
+  redirects.push(
+    ...localizedDocsRedirects(
+      [...currentByCompact.entries()].flatMap(([compact, current]) => {
+        if (compact === current || currentComponents.has(compact)) return [];
+
+        return [
+          {
+            destination: `/docs/react/components/${current}`,
+            source: `/docs/components/${compact}`,
+          },
+        ];
+      }),
+    ),
+  );
+
   // Component name redirects - backward compatibility for renamed components
   redirects.push(
     ...localizedDocsRedirects([
@@ -299,12 +401,88 @@ export async function getRedirects(): Promise<Redirect[]> {
         destination: "/docs/react/components/number-field",
         source: "/docs/react/components/numberfield",
       },
+      {
+        destination: "/docs/react/components/tag-group",
+        source: "/docs/react/components/taggroup",
+      },
+      {
+        destination: "/docs/react/components/tag-group",
+        source: "/docs/components/taggroup",
+      },
     ]),
   );
 
-  // Handbook migration: redirect old handbook paths to new getting-started paths
-  // Handbook pages are now under getting-started/(handbook)/
+  // Unknown legacy component slugs should fail in the current React namespace,
+  // never under the removed `/docs/components/*` namespace.
+  redirects.push(
+    ...localizedDocsRedirect("/docs/components/:path*.mdx", "/docs/react/components/:path*"),
+    ...localizedDocsRedirect("/docs/components/:path*", "/docs/react/components/:path*"),
+  );
+
+  // Pre-v3 docs namespaces that have no `/react` prefix. Catch-alls must come
+  // after more specific mappings (e.g. /docs/customization/colors).
+  redirects.push(
+    ...localizedDocsRedirects([
+      {
+        destination: "/docs/react/getting-started/frameworks",
+        source: "/docs/frameworks",
+      },
+      {
+        destination: "/docs/react/getting-started/frameworks",
+        source: "/docs/frameworks/vite",
+      },
+      {
+        destination: "/docs/react/getting-started/frameworks",
+        source: "/docs/frameworks/nextjs",
+      },
+      {
+        destination: "/docs/react/getting-started/theming",
+        source: "/docs/customization",
+      },
+      {
+        destination: "/docs/react/getting-started/theming",
+        source: "/docs/customization/create-theme",
+      },
+      {
+        destination: "/docs/react/getting-started/theming",
+        source: "/docs/customization/theme",
+      },
+      {
+        destination: "/docs/react/migration",
+        source: "/docs/guide",
+      },
+      {
+        destination: "/docs/react/migration",
+        source: "/docs/guide/nextui-to-heroui",
+      },
+    ]),
+    ...localizedDocsRedirect(
+      "/docs/frameworks/:path*.mdx",
+      "/docs/react/getting-started/frameworks",
+    ),
+    ...localizedDocsRedirect("/docs/frameworks/:path*", "/docs/react/getting-started/frameworks"),
+    ...localizedDocsRedirect(
+      "/docs/customization/:path*.mdx",
+      "/docs/react/getting-started/theming",
+    ),
+    ...localizedDocsRedirect("/docs/customization/:path*", "/docs/react/getting-started/theming"),
+    ...localizedDocsRedirect("/docs/guide/:path*.mdx", "/docs/react/migration"),
+    ...localizedDocsRedirect("/docs/guide/:path*", "/docs/react/migration"),
+  );
+
+  // Handbook migration: redirect old handbook paths to new getting-started paths.
+  // Also catch route-group names that leaked into URLs: route groups organize
+  // source files but are never part of the public route.
   const handbookPages = ["colors", "theming", "styling", "animation", "composition", "dark-mode"];
+  const nativeHandbookPages = [
+    "provider",
+    "portal",
+    "colors",
+    "theming",
+    "styling",
+    "animation",
+    "composition",
+  ];
 
   redirects.push(
     ...handbookPages.flatMap((page) => [
@@ -314,6 +492,17 @@ export async function getRedirects(): Promise<Redirect[]> {
       ),
       ...localizedDocsRedirect(`/docs/handbook/${page}`, `/docs/react/getting-started/${page}`),
     ]),
+    ...[
+      {pages: handbookPages, platform: "react"},
+      {pages: nativeHandbookPages, platform: "native"},
+    ].flatMap(({pages, platform}) =>
+      pages.flatMap((page) =>
+        localizedDocsRedirect(
+          `/docs/${platform}/getting-started/handbook/${page}`,
+          `/docs/${platform}/getting-started/${page}`,
+        ),
+      ),
+    ),
   );
 
   // UI for Agents migration: redirect old ui-for-agents paths to new getting-started paths

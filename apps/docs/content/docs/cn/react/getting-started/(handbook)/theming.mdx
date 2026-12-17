@@ -7,7 +7,7 @@ links:
   tailwind: theme
 ---
 
-HeroUI 使用 CSS 变量和 [BEM](https://getbem.com/) 类来实现主题化。你可以使用标准 CSS 自定义从颜色到组件样式的所有内容。
+HeroUI 使用 CSS 变量和 [BEM](https://bem.info/en/methodology/) 类来实现主题化。你可以使用标准 CSS 自定义从颜色到组件样式的所有内容。
 
 <Callout type="info">
   **想要创建你自己的主题？** 试试 [主题构建器](/themes)，以可视化方式自定义颜色、圆角、字体等，然后导出 CSS 用于你的项目。
@@ -108,9 +108,9 @@ export function ThemeSwitch() {
 }
 ```
 
-> **注意**：完整的调色板和视觉参考请参见 [颜色](/docs/handbook/colors)。
+> **注意**：完整的调色板和视觉参考请参见 [颜色](/docs/react/getting-started/colors)。
 
-> **深色模式**：如需基于 `next-themes` 与 HeroUI `useTheme` 钩子的完整配置指南，请参见 [深色模式](/docs/handbook/dark-mode)。
+> **深色模式**：如需基于 `next-themes` 与 HeroUI `useTheme` 钩子的完整配置指南，请参见 [深色模式](/docs/react/getting-started/dark-mode)。
 
 **创建你自己的主题：**
 
@@ -194,13 +194,9 @@ export function ThemeSwitch() {
       --link: var(--accent);
 
       /* Shadows */
-      --surface-shadow:
-        0 2px 4px 0 rgba(0, 0, 0, 0.04), 0 1px 2px 0 rgba(0, 0, 0, 0.06),
-        0 0 1px 0 rgba(0, 0, 0, 0.06);
+      --surface-shadow: 0 0 0 1px rgba(0, 0, 0, 0.04), 0 1px 2px 0 rgba(0, 0, 0, 0.04);
       --overlay-shadow: 0 4px 16px 0 rgba(24, 24, 27, 0.08), 0 8px 24px 0 rgba(24, 24, 27, 0.09);
-      --field-shadow:
-        0 2px 4px 0 rgba(0, 0, 0, 0.04), 0 1px 2px 0 rgba(0, 0, 0, 0.06),
-        0 0 1px 0 rgba(0, 0, 0, 0.06);
+      --field-shadow: 0 0 0 1px rgba(0, 0, 0, 0.04), 0 1px 2px 0 rgba(0, 0, 0, 0.04);
 
       /* Skeleton Default Global Animation */
       --skeleton-animation: shimmer; /* Possible values: shimmer, pulse, none */
@@ -267,9 +263,9 @@ export function ThemeSwitch() {
       --link: var(--accent);
 
       /* Shadows */
-      --surface-shadow: 0 0 0 0 transparent inset;
+      --surface-shadow: 0 0 0 1px rgba(255, 255, 255, 0.14), 0 1px 2px 0 rgba(0, 0, 0, 0.4);
       --overlay-shadow: 0 0 0 0 transparent inset;
-      --field-shadow: 0 0 0 0 transparent inset;
+      --field-shadow: 0 0 0 1px rgba(255, 255, 255, 0.14), 0 1px 2px 0 rgba(0, 0, 0, 0.4);
     }
 }
 `}
@@ -321,9 +317,9 @@ export function ThemeSwitch() {
 }
 ```
 
-> **注意**：完整的样式参考请参见 [样式](/docs/handbook/styling)。
+> **注意**：完整的样式参考请参见 [样式](/docs/react/getting-started/styling)。
 
-**查找组件类名：** 每个组件文档页面都会列出所有可用的类名（基类、修饰符、元素、状态）。示例：[Button 类名](/docs/components/button#css-classes)
+**查找组件类名：** 每个组件文档页面都会列出所有可用的类名（基类、修饰符、元素、状态）。示例：[Button 类名](/docs/react/components/button#css-classes)
 
 ## 导入策略
 
@@ -416,15 +412,15 @@ export function ThemeSwitch() {
 
 HeroUI 在 [`variables.css`](https://github.com/heroui-inc/heroui/blob/v3/packages/styles/themes/default/variables.css) 中定义了三种类型的变量：
 
-1. **基础变量（Base Variables）** — 不会变化的值，例如 `--white`、`--black`、间距以及排版
-2. **主题变量（Theme Variables）** — 在浅色 / 深色主题之间切换的颜色，以及滚动条令牌（`--scrollbar-thumb`、`--scrollbar-width` 等）
-3. **计算变量（Calculated Variables）** — 悬停状态、柔和（soft）变体以及边框 / 分隔线层级（每个浅色 / 深色主题中的 **Calculated Colors** 区块，使用 `color-mix()` 计算）
+1. **基础变量（Base Variables）**：不会变化的值，例如 `--white`、`--black`、间距以及排版
+2. **主题变量（Theme Variables）**：在浅色 / 深色主题之间切换的颜色，以及滚动条令牌（`--scrollbar-thumb`、`--scrollbar-width` 等）
+3. **计算变量（Calculated Variables）**：悬停状态、柔和（soft）变体以及边框 / 分隔线层级（每个浅色 / 深色主题中的 **Calculated Colors** 区块，使用 `color-mix()` 计算）
 
-如需完整参考，请查阅：[颜色文档](/docs/handbook/colors)、[默认主题变量](https://github.com/heroui-inc/heroui/blob/v3/packages/styles/themes/default/variables.css)、[共享主题工具](https://github.com/heroui-inc/heroui/blob/v3/packages/styles/themes/shared/theme.css)
+如需完整参考，请查阅：[颜色文档](/docs/react/getting-started/colors)、[默认主题变量](https://github.com/heroui-inc/heroui/blob/v3/packages/styles/themes/default/variables.css)、[共享主题工具](https://github.com/heroui-inc/heroui/blob/v3/packages/styles/themes/shared/theme.css)
 
 **Tailwind 主题桥接（`@theme inline`）：**
 
-[`themes/shared/theme.css`](https://github.com/heroui-inc/heroui/blob/v3/packages/styles/themes/shared/theme.css) 将语义化变量映射为 Tailwind 令牌（`--color-*`、`--radius-*`、`--ease-*`）。计算颜色引用的是 `variables.css` 中的底层变量（例如 `--surface-hover`、`--accent-soft`）—— 它们并不会在该文件中通过 `color-mix()` 内联展开：
+[`themes/shared/theme.css`](https://github.com/heroui-inc/heroui/blob/v3/packages/styles/themes/shared/theme.css) 将语义化变量映射为 Tailwind 令牌（`--color-*`、`--radius-*`、`--ease-*`）。计算颜色引用的是 `variables.css` 中的底层变量（例如 `--surface-hover`、`--accent-soft`），它们并不会在该文件中通过 `color-mix()` 内联展开：
 <CollapsibleCode lang="css" code={`  @theme inline {
     --color-background: var(--background);
     --color-foreground: var(--foreground);
@@ -503,6 +499,10 @@ HeroUI 在 [`variables.css`](https://github.com/heroui-inc/heroui/blob/v3/packag
     --color-default-soft-foreground: var(--default-soft-foreground);
     --color-default-soft-hover: var(--default-soft-hover);
 
+    /* 填充（Fill）颜色 */
+    --color-fill: var(--fill);
+    --color-fill-hover: var(--fill-hover);
+
     --color-accent-soft: var(--accent-soft);
     --color-accent-soft-foreground: var(--accent-soft-foreground);
     --color-accent-soft-hover: var(--accent-soft-hover);
@@ -555,7 +555,7 @@ HeroUI 在 [`variables.css`](https://github.com/heroui-inc/heroui/blob/v3/packag
     --ease-out-quint: cubic-bezier(0.23, 1, 0.32, 1);
     --ease-out-expo: cubic-bezier(0.19, 1, 0.22, 1);
     --ease-out-circ: cubic-bezier(0.075, 0.82, 0.165, 1);
-    /* 自定义的平滑收尾曲线：快速启动、平滑结束 —— Apple 风格 */
+    /* 自定义的平滑收尾曲线：快速启动、平滑结束，Apple 风格 */
     --ease-out-fluid: cubic-bezier(0.32, 0.72, 0, 1);
     /* 由慢到快 */
     --ease-in-out-quad: cubic-bezier(0.455, 0.03, 0.515, 0.955);
@@ -596,11 +596,13 @@ HeroUI 在 [`variables.css`](https://github.com/heroui-inc/heroui/blob/v3/packag
 
 表单控件依赖 `--field-*` 主题变量。悬停、聚焦及边框变体定义于 `variables.css` 的 **Calculated Colors** 区块中，并在 `theme.css` 中映射到 Tailwind 令牌（例如 `--color-field-hover: var(--field-hover)`）。在你的主题中覆盖 `--field-background`、`--field-hover` 及相关令牌，即可重新设计输入框、复选框、单选框和 OTP 输入槽的样式，而不会影响按钮或卡片等表面（surface）。
 
+各表单控件的 `secondary` 变体以及 Tabs 的轨道改用 `--fill`：即低不透明度的 `--foreground`。由于它是半透明的，在 `--background` 上和卡片内都能保持相同的对比度，因此同一变体可以在两处使用。覆盖 `--fill` 和 `--fill-hover` 即可让这些内嵌区域更深或更浅。
+
 ## 滚动条
 
 HeroUI 为组件中的滚动区域（表格、弹出框、抽屉等）应用统一的滚动条样式。滚动条使用标准 CSS 属性（`scrollbar-width`、`scrollbar-color`、`scrollbar-gutter`），不再依赖 `::-webkit-scrollbar` 覆盖。
 
-**模式** — 在 `<html>`、组件根元素或滚动插槽上设置 `data-scrollbar`：
+**模式**：在 `<html>`、组件根元素或滚动插槽上设置 `data-scrollbar`：
 
 | 模式 | `data-scrollbar` | 行为 |
 |------|------------------|------|
@@ -623,7 +625,7 @@ HeroUI 为组件中的滚动区域（表格、弹出框、抽屉等）应用统�
 </div>
 ```
 
-**主题变量** — 在 [`variables.css`](https://github.com/heroui-inc/heroui/blob/v3/packages/styles/themes/default/variables.css) 的浅色与深色主题区块中定义：
+**主题变量**：在 [`variables.css`](https://github.com/heroui-inc/heroui/blob/v3/packages/styles/themes/default/variables.css) 的浅色与深色主题区块中定义：
 
 | 变量 | 描述 |
 |------|------|
@@ -644,7 +646,7 @@ HeroUI 为组件中的滚动区域（表格、弹出框、抽屉等）应用统�
 }
 ```
 
-**按滚动插槽** — 在组件上传入 `data-scrollbar`，或在外层包裹元素上覆盖相关令牌：
+**按滚动插槽**：在组件上传入 `data-scrollbar`，或在外层包裹元素上覆盖相关令牌：
 
 ```tsx
 <Table data-scrollbar="default">
@@ -656,14 +658,14 @@ HeroUI 为组件中的滚动区域（表格、弹出框、抽屉等）应用统�
 <Calendar.YearPickerGrid data-scrollbar="none" />
 ```
 
-**自定义溢出区域** — 在自己的元素上使用 `@heroui/styles` 提供的 `scrollbar`、`scrollbar-thin`、`scrollbar-default` 或 `scrollbar-none` 工具类。基于类的覆盖方式详见 [样式](/docs/handbook/styling)。
+**自定义溢出区域**：在自己的元素上使用 `@heroui/styles` 提供的 `scrollbar`、`scrollbar-thin`、`scrollbar-default` 或 `scrollbar-none` 工具类。基于类的覆盖方式详见 [样式](/docs/react/getting-started/styling)。
 
 > **注意**：部分组件默认隐藏滚动条（日期选择器弹出框、颜色选择器、次级标签页）。嵌套的滚动插槽（例如日期选择器内部的日历年份选择器）会保留 HeroUI 滚动条，因为 `scrollbar-none` 只作用于其所在的元素本身，不会影响使用 `@apply scrollbar` 的后代元素。
 
 ## 资源
 
-- [颜色文档](/docs/handbook/colors)
-- [样式指南](/docs/handbook/styling)
+- [颜色文档](/docs/react/getting-started/colors)
+- [样式指南](/docs/react/getting-started/styling)
 - [Tailwind CSS v4 主题](https://tailwindcss.com/docs/theme)
-- [BEM 方法论](https://getbem.com/)
+- [BEM 方法论](https://bem.info/en/methodology/)
 - [OKLCH 颜色工具](https://oklch.com)

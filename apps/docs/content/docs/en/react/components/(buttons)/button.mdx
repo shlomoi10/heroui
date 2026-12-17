@@ -9,23 +9,24 @@ links:
   figma: true
 ---
 
-## Import
-
-```tsx
-import { Button } from '@heroui/react';
-```
-
-### Usage
+## Usage
 
 <ComponentPreview
   name="button-basic"
 />
 
-### Variants
+## Examples
 
+### Variants
 
 <ComponentPreview
   name="button-variants"
+/>
+
+### Sizes
+
+<ComponentPreview
+  name="button-sizes"
 />
 
 ### With Icons
@@ -52,12 +53,6 @@ import { Button } from '@heroui/react';
   name="button-loading-state"
 />
 
-### Sizes
-
-<ComponentPreview
-  name="button-sizes"
-/>
-
 ### Full Width
 
 <ComponentPreview
@@ -65,7 +60,6 @@ import { Button } from '@heroui/react';
 />
 
 ### Disabled State
-
 
 <ComponentPreview
   name="button-disabled"
@@ -77,50 +71,11 @@ import { Button } from '@heroui/react';
   name="button-social"
 />
 
-### Custom Render Function
+### Render Function
 
 <ComponentPreview
-  name="button-custom-render-function"
+  name="button-render-function"
 />
-
-<RelatedComponents component="button" />
-
-<RelatedShowcases component="Button" />
-
-## Styling
-
-### Passing Tailwind CSS classes
-
-```tsx
-import { Button } from '@heroui/react';
-
-function CustomButton() {
-  return (
-    <Button className="bg-purple-500 text-white hover:bg-purple-600">
-      Purple Button
-    </Button>
-  );
-}
-```
-
-### Customizing the component classes
-
-To customize the Button component classes, you can use the `@layer components` directive.
-<br/>[Learn more](https://tailwindcss.com/docs/adding-custom-styles#adding-component-classes).
-
-```css
-@layer components {
-  .button {
-    @apply bg-purple-500 text-white hover:bg-purple-600;
-  }
-
-  .button--icon-only {
-    @apply rounded-lg bg-blue-500;
-  }
-}
-```
-
-HeroUI follows the [BEM](https://getbem.com/) methodology to ensure component variants and states are reusable and easy to customize.
 
 ### Adding custom variants
 
@@ -138,25 +93,53 @@ The Button component supports ripple effects through composition, allowing you t
   name="button-ripple-effect"
 />
 
+## Customization
+
+### Tailwind CSS
+
+<ComponentPreview name="button-custom-styles" />
+
+### Global CSS
+
+To customize the Button component classes, you can use the `@layer components` directive.
+[Learn more](https://tailwindcss.com/docs/adding-custom-styles#adding-component-classes).
+
+```css
+@layer components {
+  .button {
+    @apply bg-purple-500 text-white hover:bg-purple-600;
+  }
+
+  .button--icon-only {
+    @apply rounded-lg bg-blue-500;
+  }
+}
+```
+
+## Styling Reference
+
+HeroUI follows the [BEM](https://bem.info/en/methodology/) methodology to ensure component variants and states are reusable and easy to customize.
+
 ### CSS Classes
 
 The Button component uses these CSS classes ([View source styles](https://github.com/heroui-inc/heroui/blob/v3/packages/styles/components/button.css)):
 
-#### Base & Size Classes
+#### Base & Size Classes [!toc]
 - `.button` - Base button styles
 - `.button--sm` - Small size variant
 - `.button--md` - Medium size variant
 - `.button--lg` - Large size variant
 
-#### Variant Classes
+#### Variant Classes [!toc]
 - `.button--primary`
 - `.button--secondary`
 - `.button--tertiary`
 - `.button--outline`
 - `.button--ghost`
 - `.button--danger`
+- `.button--danger-soft`
 
-#### Modifier Classes
+#### Modifier Classes [!toc]
 - `.button--icon-only`
 - `.button--icon-only.button--sm`
 - `.button--icon-only.button--lg`
@@ -173,11 +156,11 @@ The button supports both CSS pseudo-classes and data attributes for flexibility:
 
 ## API Reference
 
-### Button Props
+### Button
 
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
-| `variant` | `'primary' \| 'secondary' \| 'tertiary' \| 'outline' \| 'ghost' \| 'danger'` | `'primary'` | Visual style variant |
+| `variant` | `'primary' \| 'secondary' \| 'tertiary' \| 'outline' \| 'ghost' \| 'danger' \| 'danger-soft'` | `'primary'` | Visual style variant |
 | `size` | `'sm' \| 'md' \| 'lg'` | `'md'` | Size of the button |
 | `fullWidth` | `boolean` | `false` | Whether the button should take full width of its container |
 | `isDisabled` | `boolean` | `false` | Whether the button is disabled |
@@ -187,7 +170,7 @@ The button supports both CSS pseudo-classes and data attributes for flexibility:
 | `children` | `React.ReactNode \| (values: ButtonRenderProps) => React.ReactNode` | - | Button content or render prop |
 | `render` | `DOMRenderFunction<keyof React.JSX.IntrinsicElements, ButtonRenderProps>` | - | Overrides the default DOM element with a custom render function.|
 
-### ButtonRenderProps
+### Render Props
 
 When using the render prop pattern, these values are provided:
 
@@ -200,3 +183,6 @@ When using the render prop pattern, these values are provided:
 | `isFocusVisible` | `boolean` | Whether the button should show focus indicator |
 | `isDisabled` | `boolean` | Whether the button is disabled |
 
+## Related Components
+
+<RelatedComponents component="button" />

@@ -7,13 +7,16 @@ import type {SwitchButtonRenderProps, SwitchFieldRenderProps} from "react-aria-c
 
 import {switchVariants} from "@heroui/styles";
 import React, {createContext, use} from "react";
+import {LabelContext} from "react-aria-components/Label";
 import {
   SwitchButton as SwitchButtonPrimitive,
   SwitchField as SwitchFieldPrimitive,
 } from "react-aria-components/Switch";
 
-import {composeSlotClassName, composeTwRenderProps} from "../../utils/compose";
+import {composeSlotClassName, useResolvedClassName} from "../../utils/compose";
 import {dom} from "../../utils/dom";
+
+const LABEL_SPAN_CONTEXT = {elementType: "span" as const};
 
 interface SwitchContext {
   slots?: ReturnType<typeof switchVariants>;
@@ -35,7 +38,7 @@ const SwitchRoot = ({children, className, size, ...props}: SwitchRootProps) => {
     <SwitchFieldPrimitive
       data-slot="switch"
       {...props}
-      className={composeTwRenderProps(className, slots.base())}
+      className={useResolvedClassName(className, slots.base())}
     >
       {(state) => (
         <SwitchContext value={{slots, state}}>
@@ -61,9 +64,13 @@ const SwitchContent = ({children, className, ...props}: SwitchContentProps) => {
     <SwitchButtonPrimitive
       data-slot="switch-content"
       {...props}
-      className={composeTwRenderProps(className, slots?.content())}
+      className={useResolvedClassName(className, slots?.content())}
     >
-      {children}
+      {(state) => (
+        <LabelContext value={LABEL_SPAN_CONTEXT}>
+          {typeof children === "function" ? children(state) : children}
+        </LabelContext>
+      )}
     </SwitchButtonPrimitive>
   );
 };

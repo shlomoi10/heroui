@@ -64,6 +64,7 @@ import { Menu, SubMenu } from 'heroui-native';
 - **Menu.ItemDescription**：菜单项次要说明文本。
 - **Menu.ItemIndicator**：菜单项选中指示（对勾或圆点）。
 - **SubMenu**：子菜单根容器，管理展开/收起状态并为子级提供动画上下文。
+- **SubMenu.Background**：子菜单打开时绘制其表面的绝对填充层。自动渲染；可通过 `SubMenu` 上的 `background` 属性替换。
 - **SubMenu.Trigger**：可按压行，切换子菜单开闭；样式与普通菜单项一致。
 - **SubMenu.TriggerIndicator**：动画 V 形图标（默认 chevron-right），随子菜单开闭旋转；放在 `SubMenu.Trigger` 内。
 - **SubMenu.Content**：绝对定位容器，子菜单开闭时带动画高度变化；其内放置 `Menu.Item` 等。
@@ -276,7 +277,7 @@ const [textStyles, setTextStyles] = useState<Set<MenuKey>>(
 </Menu>
 ```
 
-### Bottom Sheet 呈现
+### BottomSheet 呈现
 
 使用 `presentation="bottom-sheet"` 以底部抽屉形式展示菜单内容。
 
@@ -403,7 +404,7 @@ export default function MenuExample() {
 }
 ```
 
-更多示例见 [GitHub 仓库](<https://github.com/heroui-inc/heroui-native/blob/main/example/src/app/(home)/components/menu.tsx>)。
+更多示例见 [GitHub 仓库](https://github.com/heroui-inc/heroui-native/blob/main/example/src/app/(home)/components/menu.tsx)。
 
 ## API 参考
 
@@ -505,21 +506,20 @@ Popover 内容动画配置，可为：
 | `entering.value` | `EntryOrExitLayoutType` | Scale + fade entering animation | 自定义进入动画                 |
 | `exiting.value`  | `EntryOrExitLayoutType` | Scale + fade exiting animation  | 自定义退出动画                 |
 
-### Menu.Content（Bottom Sheet）
+### Menu.Content（BottomSheet）
 
-当 `presentation="bottom-sheet"` 时的属性。继承 `@gorhom/bottom-sheet` 的 BottomSheet 属性。
+当 `presentation="bottom-sheet"` 时的属性。
 
-| prop                        | type                                     | default | description                                          |
-| --------------------------- | ---------------------------------------- | ------- | ---------------------------------------------------- |
-| `children`                  | `React.ReactNode`                        | -       | 底部抽屉内容                                         |
-| `presentation`              | `'bottom-sheet'`                         | -       | 呈现方式（须与 Menu 根一致）                         |
-| `className`                 | `string`                                 | -       | 底部抽屉额外 class                                   |
-| `backgroundClassName`       | `string`                                 | -       | 背景额外 class                                       |
-| `handleIndicatorClassName`  | `string`                                 | -       | 把手指示条额外 class                                 |
-| `contentContainerClassName` | `string`                                 | -       | 内容容器额外 class                                   |
-| `contentContainerProps`     | `Omit<BottomSheetViewProps, 'children'>` | -       | 内容容器属性                                         |
-| `animation`                 | `AnimationDisabled`                      | -       | 设为 `false` 或 `"disabled"` 可关闭动画             |
-| `...BottomSheetProps`       | `Partial<BottomSheetProps>`              | -       | 支持 `@gorhom/bottom-sheet` 的全部属性               |
+| prop                        | type                                 | default    | description                                                                    |
+| --------------------------- | ------------------------------------ | ---------- | ------------------------------------------------------------------------------ |
+| `children`                  | `ReactNode`                          | -          | 底部弹层内容                                                                   |
+| `presentation`              | `'bottom-sheet'`                     | -          | 呈现模式，须为 `bottom-sheet` 并与 Menu.Root 的 presentation 一致（必填）          |
+| `detents`                   | `('auto' \| 'peek' \| number)[]`     | `['auto']` | 弹层可停留的尺寸，从小到大排列，最多 3 个                                      |
+| `contentContainerClassName` | `string`                             | -          | 内容容器额外 class                                                             |
+| `scrollableRef`             | `RefObject<ScrollViewInstance \| …>` | -          | 弹层内滚动视图的 ref                                                           |
+| `...BottomSheetProps`       | `BottomSheetProps`                   | -          | 支持 [`BottomSheet`](/docs/native/components/bottom-sheet) 的全部属性，`name` 与 TrueSheet 自身的 `presentation` 除外 |
+
+Menu 打开时呈现弹层，关闭时收起弹层。以原生方式关闭弹层（向下拖动、点击遮暗区域、Android 返回键）会关闭 Menu。需要安装 `@lodev09/react-native-true-sheet`。
 
 ### Menu.Close
 
@@ -638,6 +638,7 @@ Popover 内容动画配置，可为：
 | `isDefaultOpen` | `boolean`                 | -       | 非受控：首次渲染时是否打开                               |
 | `isDisabled`    | `boolean`                 | `false` | 是否禁用子菜单                                           |
 | `className`     | `string`                  | -       | 根容器额外 class                                         |
+| `background`    | `React.ReactNode`         | -       | 打开的子菜单表面后方的背景层                             |
 | `animation`     | `SubMenuRootAnimation`    | -       | 子菜单动画配置                                           |
 | `onOpenChange`  | `(open: boolean) => void` | -       | 开闭状态变化时回调                                       |
 | `...ViewProps`  | `ViewProps`               | -       | 支持 React Native `View` 的全部标准属性                |
@@ -659,6 +660,38 @@ SubMenu 根组件动画配置，可为：
 | `rootContent.paddingHorizontal` | `number`                | `6`                                         | 子菜单打开时水平内边距                 |
 | `rootContent.paddingTop`        | `number`                | `12`                                        | 子菜单打开时顶部内边距                 |
 | `rootContent.springConfig`      | `WithSpringConfig`      | `{ damping: 100, stiffness: 950, mass: 3 }` | 展开/收起的弹簧配置                    |
+| `background.exiting`            | `EntryOrExitLayoutType` | `FadeOut.duration(200)`                     | 背景层的退出动画                       |
+
+#### SubMenu.Background
+
+渲染在打开的子菜单表面后方的绝对填充层。它绘制子菜单表面涂层（`--color-overlay`），若无子节点，则绘制由激活库主题选择的层：在 `glass` 主题下为 `GlassView` 模糊层，在默认主题下不绘制任何内容。
+
+该表面仅在子菜单打开时挂载（关闭时淡出），因此收起的触发行会保留其所处的菜单表面。这在 `--color-overlay` 为半透明的主题下尤为重要，若长期存在一层涂层，会使触发行被叠加两次色调，从而与其同级 `Menu.Item` 呈现不一致。
+
+可通过 `SubMenu` 上的 `background` 属性替换，自定义节点同样会接管挂载与退出过渡，因此请将内容包裹在 `SubMenu.Background` 中，以保留绝对填充、表面涂层与裁剪：
+
+```tsx
+<SubMenu
+  background={
+    <SubMenu.Background>
+      <LinearGradient
+        colors={['#ffffff22', '#ffffff05']}
+        style={StyleSheet.absoluteFill}
+      />
+    </SubMenu.Background>
+  }
+>
+  ...
+</SubMenu>
+```
+
+传入 `background={null}` 会完全移除该层，使打开的子菜单在菜单内容之上保持透明。
+
+| prop           | type              | default | description                                        |
+| -------------- | ----------------- | ------- | -------------------------------------------------- |
+| `children`     | `React.ReactNode` | -       | 替换主题默认层的自定义内容                          |
+| `className`    | `string`          | -       | 背景容器的额外 class                               |
+| `...ViewProps` | `ViewProps`       | -       | 支持 React Native `View` 的全部标准属性          |
 
 #### SubMenu.Trigger
 
@@ -688,7 +721,7 @@ SubMenu 根组件动画配置，可为：
 
 | prop    | type     | default | description                 |
 | ------- | -------- | ------- | --------------------------- |
-| `size`  | `number` | `14`    | 指示图标尺寸                |
+| `size`  | `number` | `16`    | 指示图标尺寸                |
 | `color` | `string` | `muted` | 指示图标颜色                |
 
 ##### SubMenuTriggerIndicatorAnimation
@@ -809,3 +842,5 @@ const insets = useSafeAreaInsets();
   ...
 </Menu.Content>;
 ```
+
+完整示例请参见 `example/src/app/(home)/components/menu-in-modal-screen.tsx`。

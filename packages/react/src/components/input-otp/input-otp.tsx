@@ -12,6 +12,8 @@ import {FieldErrorContext} from "react-aria-components/FieldError";
 import {dataAttr} from "../../utils/assertion";
 import {composeSlotClassName} from "../../utils/compose";
 
+const EMPTY_VALIDATION_ERRORS: string[] = [];
+
 /* -------------------------------------------------------------------------------------------------
  * Input OTP Context
  * -----------------------------------------------------------------------------------------------*/
@@ -47,7 +49,7 @@ const InputOTPRoot = ({
   isDisabled = false,
   isInvalid = false,
   validationDetails,
-  validationErrors = [],
+  validationErrors = EMPTY_VALIDATION_ERRORS,
   variant,
   ...props
 }: InputOTPRootProps) => {
@@ -62,9 +64,13 @@ const InputOTPRoot = ({
       }) as ValidationResult,
     [isInvalid, validationErrors, validationDetails],
   );
+  const contextValue = React.useMemo(
+    () => ({slots, isDisabled, isInvalid}),
+    [slots, isDisabled, isInvalid],
+  );
 
   return (
-    <InputOTPContext value={{slots, isDisabled, isInvalid}}>
+    <InputOTPContext value={contextValue}>
       <FieldErrorContext value={validation}>
         <OTPInput
           // OTP Input package uses the `className` prop for the actual `input` element which is not visible to the user so no need to pass it to the base container
@@ -80,6 +86,8 @@ const InputOTPRoot = ({
     </InputOTPContext>
   );
 };
+
+InputOTPRoot.displayName = "HeroUI.InputOTP";
 
 /* -------------------------------------------------------------------------------------------------
  * Input OTP Group
@@ -98,6 +106,8 @@ const InputOTPGroup = ({className, ...props}: InputOTPGroupProps) => {
     />
   );
 };
+
+InputOTPGroup.displayName = "HeroUI.InputOTP.Group";
 
 /* -------------------------------------------------------------------------------------------------
  * Input OTP Slot
@@ -134,6 +144,8 @@ const InputOTPSlot = ({className, index, ...props}: InputOTPSlotProps) => {
   );
 };
 
+InputOTPSlot.displayName = "HeroUI.InputOTP.Slot";
+
 /* -------------------------------------------------------------------------------------------------
  * Input OTP Separator
  * -----------------------------------------------------------------------------------------------*/
@@ -152,6 +164,8 @@ const InputOTPSeparator = ({className, ...props}: InputOTPSeparatorProps) => {
     />
   );
 };
+
+InputOTPSeparator.displayName = "HeroUI.InputOTP.Separator";
 
 /* -------------------------------------------------------------------------------------------------
  * Exports

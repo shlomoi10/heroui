@@ -134,7 +134,7 @@ v2 提供了自定义的边框宽度工具类（`border-small`、`border-medium`
 ```tsx
 // v2 - Custom utilities
 <div className="border-small border-default">1px border</div>
-<div className="border-medium border-primary">2px border</div>
+<div className="border-medium border-accent">2px border</div>
 <div className="border-large border-danger">3px border</div>
 ```
 
@@ -378,7 +378,7 @@ v2 使用 `primary` 作为主品牌色。v3 将其重命名为 `accent`，使语
 | `bg-primary-100` | `bg-accent-soft` | 浅色 accent 变体 |
 | `bg-primary-500` | `bg-accent` | 基础 accent 色 |
 | `text-primary-600` | `text-accent` | accent 文本颜色 |
-| `border-primary` | `border-accent` | accent 边框 |
+| `border-accent` | `border-accent` | accent 边框 |
 
 **注意：** v3 不再提供数字色阶（`-50`、`-100`、`-200` 等）。请使用语义化的变体（如 `-soft`、`-hover`），或自定义的 Tailwind 类。
 
@@ -525,9 +525,9 @@ v2 提供了 `content1`、`content2`、`content3` 和 `content4` 颜色，用于
 **v3 阴影：**
 
 ```css
---surface-shadow: 0 2px 4px 0 rgba(0, 0, 0, 0.04), ...;
+--surface-shadow: 0 0 0 1px rgba(0, 0, 0, 0.04), ...;
 --overlay-shadow: 0 4px 16px 0 rgba(24, 24, 27, 0.08), ...;
---field-shadow: 0 2px 4px 0 rgba(0, 0, 0, 0.04), ...;
+--field-shadow: 0 0 0 1px rgba(0, 0, 0, 0.04), ...;
 ```
 
 **主要变化：**
@@ -709,12 +709,12 @@ v3 使用更一致的间隙：
 
 1. **优先使用标准 Tailwind**：相比自定义工具类，优先使用标准的 Tailwind 工具类
 2. **还原 v2 取值**：如果需要精确还原 v2 的视觉效果，请使用任意值
-3. **响应式测试**：v3 支持响应式尺寸——请在多种屏幕尺寸下进行测试
+3. **响应式测试**：v3 支持响应式尺寸，请在多种屏幕尺寸下进行测试
 4. **更新 CSS 变量**：自定义时请通过覆盖 CSS 变量来实现，而非修改 Tailwind 配置
 5. **查阅组件文档**：API 变更请参阅各个组件的迁移指南
 
 ## 相关指南
 
 - [迁移总指南](/docs/react/migration)
-- [主题文档](/docs/react/getting-started/handbook/theming)
-- [样式指南](/docs/react/getting-started/handbook/styling)
+- [主题文档](/docs/react/getting-started/theming)
+- [样式指南](/docs/react/getting-started/styling)

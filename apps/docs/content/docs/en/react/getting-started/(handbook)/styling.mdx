@@ -7,7 +7,7 @@ links:
   tailwind: theme
 ---
 
-HeroUI components provide flexible styling options: Tailwind CSS utilities, CSS with [BEM](https://getbem.com/) classes or data attributes, CSS-in-JS libraries, and render props for dynamic styling.
+HeroUI components provide flexible styling options: Tailwind CSS utilities, CSS with [BEM](https://bem.info/en/methodology/) classes or data attributes, CSS-in-JS libraries, and render props for dynamic styling.
 
 ## Basic Styling
 
@@ -48,7 +48,7 @@ HeroUI scroll slots use `@apply scrollbar` in component CSS. For your own overfl
 | `scrollbar-default` | OS / browser scrollbars |
 | `scrollbar-none` | Hidden scrollbar |
 
-Global and per-subtree control uses `data-scrollbar` on an ancestor. See [Theming](/docs/handbook/theming#scrollbars) for tokens and modes.
+Global and per-subtree control uses `data-scrollbar` on an ancestor. See [Theming](/docs/react/getting-started/theming#scrollbars) for tokens and modes.
 
 ## State-Based Styling
 
@@ -101,7 +101,7 @@ Apply dynamic styling based on component state:
 
 ## BEM Classes
 
-HeroUI uses [BEM methodology](https://getbem.com/) for consistent class naming:
+HeroUI uses [BEM methodology](https://bem.info/en/methodology/) for consistent class naming:
 
 ```css
 /* Block */
@@ -142,7 +142,7 @@ HeroUI uses [BEM methodology](https://getbem.com/) for consistent class naming:
 
 ## Creating Wrapper Components
 
-Create reusable custom components using [tailwind-variants](https://tailwind-variants.org/)—a Tailwind CSS first-class variant API:
+Create reusable custom components using [tailwind-variants](https://tailwind-variants.org/) - a Tailwind CSS first-class variant API:
 
 ```tsx
 import { Button as HeroButton, type ButtonProps } from '@heroui/react';
@@ -290,15 +290,15 @@ import { Button } from '@heroui/react';
 
 ## Component Classes Reference
 
-**Button:** `.button`, `.button--{variant}`, `.button--{size}`, `.button--icon-only`
-**Accordion:** `.accordion`, `.accordion__item`, `.accordion__trigger`, `.accordion__panel`, `.accordion--outline`
+- **Button:** `.button`, `.button--{variant}`, `.button--{size}`, `.button--icon-only`
+- **Accordion:** `.accordion`, `.accordion__item`, `.accordion__trigger`, `.accordion__panel`, `.accordion--outline`
 
-> **Note:** See component docs for complete class references: [Button](/docs/components/button#css-classes), [Accordion](/docs/components/accordion#css-classes)
+> **Note:** See component docs for complete class references: [Button](/docs/react/components/button#css-classes), [Accordion](/docs/react/components/accordion#css-classes)
 
-View all component classes in [@heroui/styles/components](https://github.com/heroui-inc/heroui/tree/main/packages/styles/components).
+View all component classes in [@heroui/styles/components](https://github.com/heroui-inc/heroui/tree/v3/packages/styles/components).
 
 ## Next Steps
 
-- Learn about [Animation](/docs/handbook/animation) techniques
-- Explore [Theming](/docs/handbook/theming) system
+- Learn about [Animation](/docs/react/getting-started/animation) techniques
+- Explore [Theming](/docs/react/getting-started/theming) system
 - Browse [Component](/docs/react/components) examples

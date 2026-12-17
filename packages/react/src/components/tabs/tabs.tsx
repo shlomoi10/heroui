@@ -5,7 +5,7 @@ import type {TabsVariants} from "@heroui/styles";
 import type {ComponentPropsWithRef, ReactNode} from "react";
 
 import {tabsVariants} from "@heroui/styles";
-import React, {createContext, use, useRef} from "react";
+import React, {createContext, use, useCallback, useRef} from "react";
 import {SelectionIndicator as SelectionIndicatorPrimitive} from "react-aria-components/SelectionIndicator";
 import {
   TabList as TabListPrimitive,
@@ -14,7 +14,8 @@ import {
   Tabs as TabsPrimitive,
 } from "react-aria-components/Tabs";
 
-import {composeSlotClassName, composeTwRenderProps} from "../../utils/compose";
+import {createCollectionSlot} from "../../utils";
+import {composeSlotClassName, useResolvedClassName} from "../../utils/compose";
 import {dom} from "../../utils/dom";
 import {IconChevronDown, IconChevronLeft, IconChevronRight, IconChevronUp} from "../icons";
 import {ScrollShadow} from "../scroll-shadow";
@@ -23,11 +24,22 @@ import {ScrollShadow} from "../scroll-shadow";
  * Tabs Context
  * -----------------------------------------------------------------------------------------------*/
 type TabsContext = {
+  isIndicatorReady?: boolean;
   orientation?: "horizontal" | "vertical";
   slots?: ReturnType<typeof tabsVariants>;
 };
 
 const TabsContext = createContext<TabsContext>({});
+
+/* -------------------------------------------------------------------------------------------------
+ * Tabs Collection Slot
+ * -----------------------------------------------------------------------------------------------*/
+type ListContainerInjectedProps = {
+  className?: string;
+  render?: DOMRenderProps<"div", undefined>["render"];
+} & Record<string, unknown>;
+
+const listContainerSlot = createCollectionSlot<ListContainerInjectedProps>("tabs.listContainer");
 
 /* -------------------------------------------------------------------------------------------------
  * Tabs Root
@@ -38,19 +50,35 @@ interface TabsRootProps extends ComponentPropsWithRef<typeof TabsPrimitive>, Tab
 }
 
 const TabsRoot = ({
+  align,
   children,
   className,
   orientation = "horizontal",
   variant,
   ...props
 }: TabsRootProps) => {
-  const slots = React.useMemo(() => tabsVariants({variant}), [variant]);
+  const [isIndicatorReady, setIsIndicatorReady] = React.useState(false);
+
+  React.useEffect(() => {
+    // RAC can replay the indicator's layout effects while hydrating its collection.
+    // Wait until the first client frame so those effects cannot retain an initial
+    // transition offset. Subsequent selections keep their normal animation.
+    const frame = requestAnimationFrame(() => setIsIndicatorReady(true));
+
+    return () => cancelAnimationFrame(frame);
+  }, []);
+
+  const slots = React.useMemo(() => tabsVariants({align, variant}), [align, variant]);
+  const contextValue = React.useMemo(
+    () => ({isIndicatorReady, orientation, slots}),
+    [isIndicatorReady, orientation, slots],
+  );
 
   return (
-    <TabsContext value={{orientation, slots}}>
+    <TabsContext value={contextValue}>
       <TabsPrimitive
         {...props}
-        className={composeTwRenderProps(className, slots.base())}
+        className={useResolvedClassName(className, slots.base())}
         data-slot="tabs"
         orientation={orientation}
       >
@@ -59,6 +87,8 @@ const TabsRoot = ({
     </TabsContext>
   );
 };
+
+TabsRoot.displayName = "HeroUI.Tabs";
 
 /* -------------------------------------------------------------------------------------------------
  * Tabs List Container
@@ -73,58 +103,20 @@ interface TabListContainerProps<
 const TabListContainer = <E extends keyof React.JSX.IntrinsicElements = "div">({
   children,
   className,
-  ...props
+  render,
+  ...containerProps
 }: TabListContainerProps<E> &
   Omit<React.JSX.IntrinsicElements[E], keyof TabListContainerProps<E>>) => {
-  const {orientation = "horizontal", slots} = use(TabsContext);
-  const scrollerRef = useRef<HTMLDivElement | null>(null);
-  const isVertical = orientation === "vertical";
-
-  const scrollBy = (direction: 1 | -1) => {
-    const el = scrollerRef.current;
-
-    if (!el) return;
-    const size = isVertical ? el.clientHeight : el.clientWidth;
-
-    el.scrollBy({behavior: "smooth", [isVertical ? "top" : "left"]: direction * size * 0.8});
-  };
-
   return (
-    <dom.div
-      className={composeSlotClassName(slots?.tabListContainer, className)}
-      data-slot="tabs-list-container"
-      {...(props as any)}
+    <listContainerSlot.Injector
+      {...({...containerProps, className, render} as ListContainerInjectedProps)}
     >
-      <ScrollShadow
-        ref={scrollerRef}
-        hideScrollBar
-        className={composeSlotClassName(slots?.scroller)}
-        orientation={orientation}
-        size={64}
-      >
-        {children}
-      </ScrollShadow>
-      <button
-        aria-label={isVertical ? "Scroll tabs up" : "Scroll tabs left"}
-        className={composeSlotClassName(slots?.scrollPrev)}
-        tabIndex={-1}
-        type="button"
-        onClick={() => scrollBy(-1)}
-      >
-        {isVertical ? <IconChevronUp /> : <IconChevronLeft />}
-      </button>
-      <button
-        aria-label={isVertical ? "Scroll tabs down" : "Scroll tabs right"}
-        className={composeSlotClassName(slots?.scrollNext)}
-        tabIndex={-1}
-        type="button"
-        onClick={() => scrollBy(1)}
-      >
-        {isVertical ? <IconChevronDown /> : <IconChevronRight />}
-      </button>
-    </dom.div>
+      {children}
+    </listContainerSlot.Injector>
   );
 };
+
+TabListContainer.displayName = "HeroUI.Tabs.ListContainer";
 
 /* -------------------------------------------------------------------------------------------------
  * Tabs List
@@ -135,18 +127,125 @@ interface TabListProps extends ComponentPropsWithRef<typeof TabListPrimitive<obj
 }
 
 const TabList = ({children, className, ...props}: TabListProps) => {
-  const {slots} = use(TabsContext);
+  const {orientation = "horizontal", slots} = use(TabsContext);
+  const scrollerRef = useRef<HTMLDivElement | null>(null);
+  const isVertical = orientation === "vertical";
+
+  const [listContainerProps, restProps] = listContainerSlot.useSlot(props);
+  const resolvedClassName = useResolvedClassName(className, slots?.tabList());
+
+  const scrollBy = useCallback(
+    (direction: 1 | -1) => {
+      const el = scrollerRef.current;
+
+      if (!el) return;
+      const size = isVertical ? el.clientHeight : el.clientWidth;
+      const scrollSize = isVertical ? el.scrollHeight : el.scrollWidth;
+      const maxScroll = Math.max(0, scrollSize - size);
+
+      // In RTL, the horizontal scroll range runs from 0 (start, on the right) to negative,
+      // so the delta sign must be flipped for `scrollLeft` to move toward the intended edge.
+      const isRTL = !isVertical && getComputedStyle(el).direction === "rtl";
+      const delta = direction * size * 0.8 * (isRTL ? -1 : 1);
+      const current = isVertical ? el.scrollTop : el.scrollLeft;
+
+      // Clamp the target to the scrollable range so a press near the edge lands
+      // flush on it instead of requesting a position past the content, which can
+      // cut the smooth scroll short of the edge (e.g. iOS Safari) or leave the
+      // strip visually stranded. RTL ranges run [-maxScroll, 0].
+      const next = Math.min(
+        isRTL ? 0 : maxScroll,
+        Math.max(isRTL ? -maxScroll : 0, current + delta),
+      );
+
+      if (next === current) return;
+
+      el.scrollTo({
+        behavior: "smooth",
+        [isVertical ? "top" : "left"]: next,
+      });
+    },
+    [isVertical],
+  );
+
+  // Without ListContainer, stay a thin RAC TabList
+  if (!listContainerProps) {
+    return (
+      <TabListPrimitive {...restProps} className={resolvedClassName} data-slot="tabs-list">
+        {children}
+      </TabListPrimitive>
+    );
+  }
+
+  const {
+    className: containerClassName,
+    render: containerRender,
+    ...containerRest
+  } = listContainerProps;
 
   return (
     <TabListPrimitive
-      {...props}
-      className={composeTwRenderProps(className, slots?.tabList())}
+      {...restProps}
+      className={resolvedClassName}
       data-slot="tabs-list"
+      render={(renderProps) => {
+        const {
+          children: listChildren,
+          className: listClassName,
+          ref: listRef,
+          ...listRest
+        } = renderProps as typeof renderProps & {
+          ref?: React.Ref<HTMLDivElement>;
+        };
+
+        return (
+          <dom.div
+            className={composeSlotClassName(slots?.tabListContainer, containerClassName)}
+            data-slot="tabs-list-container"
+            render={containerRender as DOMRenderProps<"div", undefined>["render"]}
+            {...(containerRest as React.HTMLAttributes<HTMLDivElement>)}
+          >
+            <ScrollShadow
+              ref={scrollerRef}
+              hideScrollBar
+              className={composeSlotClassName(slots?.scroller)}
+              orientation={orientation}
+              size={64}
+            >
+              <div {...listRest} ref={listRef} className={listClassName}>
+                {listChildren}
+              </div>
+            </ScrollShadow>
+
+            <button
+              aria-label={isVertical ? "Scroll tabs up" : "Scroll tabs left"}
+              className={composeSlotClassName(slots?.scrollPrev)}
+              tabIndex={-1}
+              type="button"
+              onClick={() => scrollBy(-1)}
+            >
+              {isVertical ? <IconChevronUp /> : <IconChevronLeft />}
+            </button>
+
+            <button
+              aria-label={isVertical ? "Scroll tabs down" : "Scroll tabs right"}
+              className={composeSlotClassName(slots?.scrollNext)}
+              tabIndex={-1}
+              type="button"
+              onClick={() => scrollBy(1)}
+            >
+              {isVertical ? <IconChevronDown /> : <IconChevronRight />}
+            </button>
+          </dom.div>
+        );
+      }}
     >
       {children}
     </TabListPrimitive>
   );
 };
+
+TabList.displayName = "HeroUI.Tabs.List";
 
 /* -------------------------------------------------------------------------------------------------
  * Tab
@@ -161,13 +260,15 @@ const Tab = ({children, className, ...props}: TabProps) => {
   return (
     <TabPrimitive
       {...props}
-      className={composeTwRenderProps(className, slots?.tab())}
+      className={useResolvedClassName(className, slots?.tab())}
       data-slot="tabs-tab"
     >
       {children}
     </TabPrimitive>
   );
 };
+
+Tab.displayName = "HeroUI.Tabs.Tab";
 
 /* -------------------------------------------------------------------------------------------------
  * Tab Indicator
@@ -177,16 +278,19 @@ interface TabIndicatorProps extends ComponentPropsWithRef<typeof SelectionIndica
 }
 
 const TabIndicator = ({className, ...props}: TabIndicatorProps) => {
-  const {slots} = use(TabsContext);
+  const {isIndicatorReady = false, slots} = use(TabsContext);
 
   return (
     <SelectionIndicatorPrimitive
       className={composeSlotClassName(slots?.tabIndicator, className)}
+      data-animation-ready={isIndicatorReady}
       data-slot="tabs-indicator"
       {...props}
     />
   );
 };
+
+TabIndicator.displayName = "HeroUI.Tabs.Indicator";
 
 /* -------------------------------------------------------------------------------------------------
  * Tab Panel
@@ -202,13 +306,15 @@ const TabPanel = ({children, className, ...props}: TabPanelProps) => {
   return (
     <TabPanelPrimitive
       {...props}
-      className={composeTwRenderProps(className, slots?.tabPanel())}
+      className={useResolvedClassName(className, slots?.tabPanel())}
       data-slot="tabs-panel"
     >
       {children}
     </TabPanelPrimitive>
   );
 };
+
+TabPanel.displayName = "HeroUI.Tabs.Panel";
 
 /* -------------------------------------------------------------------------------------------------
  * Tab Separator
@@ -234,6 +340,8 @@ const TabSeparator = <E extends keyof React.JSX.IntrinsicElements = "span">({
     />
   );
 };
+
+TabSeparator.displayName = "HeroUI.Tabs.Separator";
 
 /* -------------------------------------------------------------------------------------------------
  * Exports

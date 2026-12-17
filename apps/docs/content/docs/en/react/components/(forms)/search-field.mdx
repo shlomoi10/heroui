@@ -9,17 +9,11 @@ links:
   figma: true
 ---
 
-## Import
-
-```tsx
-import { SearchField } from '@heroui/react';
-```
-
-### Usage
+## Usage
 
 <ComponentPreview name="search-field-basic" />
 
-### Anatomy
+## Anatomy
 
 ```tsx
 import {SearchField, Label, Description, FieldError} from '@heroui/react';
@@ -40,6 +34,23 @@ export default () => (
 
 > **SearchField** allows users to enter and clear a search query. It includes a search icon and an optional clear button for easy reset.
 
+## Examples
+
+### Variants
+
+The SearchField component supports two visual variants:
+
+- **`primary`** (default) - Standard styling with shadow, suitable for most use cases
+- **`secondary`** - Lower emphasis variant without shadow, suitable for use in Surface components
+
+<ComponentPreview name="search-field-variants" />
+
+### In Surface
+
+When used inside a [Surface](/docs/react/components/surface) component, use `variant="secondary"` to apply the lower emphasis variant suitable for surface backgrounds.
+
+<ComponentPreview name="search-field-on-surface" />
+
 ### With Description
 
 <ComponentPreview name="search-field-with-description" />
@@ -48,21 +59,31 @@ export default () => (
 
 <ComponentPreview name="search-field-required" />
 
+### Disabled State
+
+<ComponentPreview name="search-field-disabled" />
+
+### Full Width
+
+<ComponentPreview name="search-field-full-width" />
+
 ### Validation
 
 Use `isInvalid` together with `FieldError` to surface validation messages.
 
 <ComponentPreview name="search-field-validation" />
 
-### Disabled State
-
-<ComponentPreview name="search-field-disabled" />
-
 ### Controlled
 
 Control the value to synchronize with other components or perform custom formatting.
 
 <ComponentPreview name="search-field-controlled" />
+
+### Form Example
+
+Complete form integration with validation and submission handling.
+
+<ComponentPreview name="search-field-form-example" />
 
 ### With Validation
 
@@ -76,69 +97,25 @@ Customize the search icon and clear button icons.
 
 <ComponentPreview name="search-field-custom-icons" />
 
-### Full Width
-
-<ComponentPreview name="search-field-full-width" />
-
-### Variants
-
-The SearchField component supports two visual variants:
-
-- **`primary`** (default) - Standard styling with shadow, suitable for most use cases
-- **`secondary`** - Lower emphasis variant without shadow, suitable for use in Surface components
-
-<ComponentPreview name="search-field-variants" />
-
-### In Surface
-
-When used inside a [Surface](/docs/components/surface) component, use `variant="secondary"` to apply the lower emphasis variant suitable for surface backgrounds.
-
-<ComponentPreview name="search-field-on-surface" />
-
-### Form Example
-
-Complete form integration with validation and submission handling.
-
-<ComponentPreview name="search-field-form-example" />
-
 ### With Keyboard Shortcut
 
 Add keyboard shortcuts to quickly focus the search field.
 
 <ComponentPreview name="search-field-with-keyboard-shortcut" />
 
-<RelatedComponents component="searchfield" />
-
-<RelatedShowcases component="SearchField" />
-
-### Custom Render Function
+### Render Function
 
 <ComponentPreview
-  name="search-field-custom-render-function"
+  name="search-field-render-function"
 />
 
-## Styling
+## Customization
 
-### Passing Tailwind CSS classes
+### Tailwind CSS
 
-```tsx
-import {SearchField, Label} from '@heroui/react';
+<ComponentPreview name="search-field-custom-styles" />
 
-function CustomSearchField() {
-  return (
-    <SearchField className="gap-2">
-      <Label className="text-sm font-semibold">Search</Label>
-      <SearchField.Group className="rounded-xl border-2">
-        <SearchField.SearchIcon className="text-blue-500" />
-        <SearchField.Input className="text-center font-bold" />
-        <SearchField.ClearButton className="text-red-500" />
-      </SearchField.Group>
-    </SearchField>
-  );
-}
-```
-
-### Customizing the component classes
+### Global CSS
 
 SearchField uses CSS classes that can be customized. Override the component classes to match your design system.
 
@@ -174,17 +151,26 @@ SearchField uses CSS classes that can be customized. Override the component clas
 }
 ```
 
+## Styling Reference
+
+HeroUI follows the [BEM](https://bem.info/en/methodology/) methodology to ensure component variants and states are reusable and easy to customize.
+
 ### CSS Classes
+
+#### Base Classes [!toc]
 
 - `.search-field` – Root container with minimal styling (`flex flex-col gap-1`)
 - `.search-field__group` – Container for search icon, input, and clear button with border and background styling
 - `.search-field__input` – The search input field
 - `.search-field__search-icon` – The search icon displayed on the left
 - `.search-field__clear-button` – Button to clear the search field
+
+#### Variant Classes [!toc]
+
 - `.search-field--primary` – Primary variant with shadow (default)
 - `.search-field--secondary` – Secondary variant without shadow, suitable for use in surfaces
 
-> **Note:** Child components ([Label](/docs/components/label), [Description](/docs/components/description), [FieldError](/docs/components/field-error)) have their own CSS classes and styling. See their respective documentation for customization options.
+> **Note:** Child components ([Label](/docs/react/components/label), [Description](/docs/react/components/description), [FieldError](/docs/react/components/field-error)) have their own CSS classes and styling. See their respective documentation for customization options.
 
 ### Interactive States
 
@@ -201,7 +187,7 @@ Additional attributes are available through render props (see SearchFieldRenderP
 
 ## API Reference
 
-### SearchField Props
+### SearchField
 
 SearchField inherits all props from React Aria's [SearchField](https://react-spectrum.adobe.com/react-aria/SearchField.html) component.
 
@@ -331,7 +317,7 @@ SearchField.ClearButton inherits props from React Aria's [Button](https://react-
 | `className` | `string` | - | CSS classes for styling. |
 | `slot` | `"clear"` | `"clear"` | Must be set to "clear" (automatically set). |
 
-### SearchFieldRenderProps
+### Render Props
 
 When using render props with `className`, `style`, or `children`, these values are available:
 
@@ -347,3 +333,6 @@ When using render props with `className`, `style`, or `children`, these values a
 | `value` | `string` | Current value. |
 | `isEmpty` | `boolean` | Whether the field is empty. |
 
+## Related Components
+
+<RelatedComponents component="searchfield" />

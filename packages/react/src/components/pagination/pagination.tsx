@@ -8,7 +8,7 @@ import {paginationVariants} from "@heroui/styles";
 import React, {createContext, use} from "react";
 import {Button as ButtonPrimitive} from "react-aria-components/Button";
 
-import {composeTwRenderProps} from "../../utils";
+import {useResolvedClassName} from "../../utils";
 import {composeSlotClassName} from "../../utils/compose";
 import {dom} from "../../utils/dom";
 import {IconChevronLeft, IconChevronRight} from "../icons";
@@ -41,9 +41,10 @@ const PaginationRoot = <E extends keyof React.JSX.IntrinsicElements = "nav">({
   ...props
 }: PaginationRootProps<E> & Omit<React.JSX.IntrinsicElements[E], keyof PaginationRootProps<E>>) => {
   const slots = React.useMemo(() => paginationVariants({size}), [size]);
+  const contextValue = React.useMemo(() => ({slots}), [slots]);
 
   return (
-    <PaginationContext value={{slots}}>
+    <PaginationContext value={contextValue}>
       <dom.nav
         aria-label="pagination"
         data-slot="pagination"
@@ -81,6 +82,10 @@ const PaginationSummary = <E extends keyof React.JSX.IntrinsicElements = "div">(
     <dom.div
       className={composeSlotClassName(slots?.summary, className)}
       data-slot="pagination-summary"
+      // Auto-detect base direction from the summary's own text so mixed
+      // number/word content (e.g. "1 to 5 of 10 invoices") is not bidi-reordered
+      // by an RTL ancestor. User-provided `dir` still overrides via `...props`.
+      dir="auto"
       {...(props as any)}
     >
       {children}
@@ -166,7 +171,7 @@ const PaginationLink = ({children, className, isActive, ...props}: PaginationLin
   return (
     <ButtonPrimitive
       aria-current={isActive ? "page" : undefined}
-      className={composeTwRenderProps(className, slots?.link())}
+      className={useResolvedClassName(className, slots?.link())}
       data-active={isActive ? "true" : undefined}
       data-slot="pagination-link"
       {...props}
@@ -192,7 +197,7 @@ const PaginationPrevious = ({children, className, ...props}: PaginationPreviousP
 
   return (
     <ButtonPrimitive
-      className={composeTwRenderProps(className, baseClass)}
+      className={useResolvedClassName(className, baseClass)}
       data-slot="pagination-previous"
       {...props}
     >
@@ -247,7 +252,7 @@ const PaginationNext = ({children, className, ...props}: PaginationNextProps) =>
 
   return (
     <ButtonPrimitive
-      className={composeTwRenderProps(className, baseClass)}
+      className={useResolvedClassName(className, baseClass)}
       data-slot="pagination-next"
       {...props}
     >

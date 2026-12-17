@@ -17,12 +17,12 @@ export function WithImages() {
           </div>
           <div className="flex flex-1 flex-col gap-3">
             <Card.Header className="gap-1">
-              <Card.Title className="pr-8">Become an ACME Creator!</Card.Title>
+              <Card.Title className="pe-8">Become an ACME Creator!</Card.Title>
               <Card.Description>
                 Lorem ipsum dolor sit amet consectetur. Sed arcu donec id aliquam dolor sed amet
                 faucibus etiam.
               </Card.Description>
-              <CloseButton aria-label="Close banner" className="absolute top-3 right-3" />
+              <CloseButton aria-label="Close banner" className="absolute end-3 top-3" />
             </Card.Header>
             <Card.Footer className="mt-auto flex w-full flex-col items-start gap-3 sm:flex-row sm:items-center sm:justify-between">
               <div className="flex flex-col">
@@ -40,7 +40,7 @@ export function WithImages() {
           <div className="col-span-12 grid grid-cols-12 gap-4 lg:col-span-6">
             {/* Top Card */}
             <Card className="col-span-12">
-              <div className="absolute top-3 right-3 z-10">
+              <div className="absolute end-3 top-3 z-10">
                 <CloseButton aria-label="Close notification" />
               </div>
               <Card.Header className="gap-3">
@@ -51,7 +51,7 @@ export function WithImages() {
                 />
                 <div className="flex flex-col gap-1">
                   <span className="text-xs font-medium text-muted uppercase">PAYMENT</span>
-                  <Card.Title className="pr-8 text-sm sm:text-base">
+                  <Card.Title className="pe-8 text-sm sm:text-base">
                     You can now withdraw on crypto
                   </Card.Title>
                   <Card.Description className="text-xs sm:text-sm">
@@ -60,7 +60,12 @@ export function WithImages() {
                 </div>
               </Card.Header>
               <Card.Footer>
-                <Link aria-label="Go to settings" href="#" rel="noopener noreferrer">
+                <Link
+                  aria-label="Go to settings"
+                  className="text-sm"
+                  href="#"
+                  rel="noopener noreferrer"
+                >
                   Go to settings
                   <Link.Icon aria-hidden="true" />
                 </Link>
@@ -158,7 +163,7 @@ export function WithImages() {
         {/* Row 3 */}
         <div className="col-span-12 grid grid-cols-12 gap-4">
           {/* Left Column: Card */}
-          <Card className="relative col-span-12 h-[250px] sm:h-[300px] md:col-span-8 md:h-[350px]">
+          <Card className="relative col-span-12 h-[250px] overflow-hidden sm:h-[300px] md:col-span-8 md:h-[350px]">
             <img
               alt="NEO Home Robot"
               aria-hidden="true"

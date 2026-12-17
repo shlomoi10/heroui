@@ -6,13 +6,16 @@ import type {RadioButtonRenderProps, RadioFieldRenderProps} from "react-aria-com
 
 import {radioVariants} from "@heroui/styles";
 import React, {createContext, use} from "react";
+import {LabelContext} from "react-aria-components/Label";
 import {
   RadioButton as RadioButtonPrimitive,
   RadioField as RadioFieldPrimitive,
 } from "react-aria-components/RadioGroup";
 
-import {composeSlotClassName, composeTwRenderProps} from "../../utils/compose";
+import {composeSlotClassName, useResolvedClassName} from "../../utils/compose";
 import {dom} from "../../utils/dom";
+
+const LABEL_SPAN_CONTEXT = {elementType: "span" as const};
 
 interface RadioContext {
   slots?: ReturnType<typeof radioVariants>;
@@ -36,7 +39,7 @@ const RadioRoot = ({children, className, ...props}: RadioRootProps) => {
     <RadioFieldPrimitive
       data-slot="radio"
       {...props}
-      className={composeTwRenderProps(className, slots.base())}
+      className={useResolvedClassName(className, slots.base())}
     >
       {(state) => (
         <RadioContext value={{slots, state}}>
@@ -62,9 +65,13 @@ const RadioContent = ({children, className, ...props}: RadioContentProps) => {
     <RadioButtonPrimitive
       data-slot="radio-content"
       {...props}
-      className={composeTwRenderProps(className, slots?.content())}
+      className={useResolvedClassName(className, slots?.content())}
     >
-      {children}
+      {(state) => (
+        <LabelContext value={LABEL_SPAN_CONTEXT}>
+          {typeof children === "function" ? children(state) : children}
+        </LabelContext>
+      )}
     </RadioButtonPrimitive>
   );
 };

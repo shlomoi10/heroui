@@ -42,6 +42,13 @@ const componentsMap: Record<string, ComponentInfo> = {
     name: "avatar",
     title: "Avatar",
   },
+  avatargroup: {
+    category: "display",
+    description: "Display a stacked or grid group of avatars",
+    href: "/docs/components/avatar-group",
+    name: "avatargroup",
+    title: "AvatarGroup",
+  },
   badge: {
     category: "display",
     description: "Small indicator positioned relative to another element",
@@ -385,6 +392,13 @@ const componentsMap: Record<string, ComponentInfo> = {
     name: "separator",
     title: "Separator",
   },
+  sheet: {
+    category: "layout",
+    description: "Swipeable overlay with native scroll snapping and nested sheets",
+    href: "/docs/components/sheet",
+    name: "sheet",
+    title: "Sheet",
+  },
   skeleton: {
     category: "display",
     description: "Loading placeholder",
@@ -531,7 +545,8 @@ const componentRelationships: Record<string, string[]> = {
     "avatar",
     "button",
   ],
-  avatar: ["separator", "badge"],
+  avatar: ["avatargroup", "separator", "badge"],
+  avatargroup: ["avatar", "badge", "chip"],
   badge: ["avatar", "chip"],
   breadcrumbs: ["link", "separator", "tabs"],
   button: [
@@ -751,6 +766,7 @@ const componentRelationships: Record<string, string[]> = {
     "dropdown",
     "breadcrumbs",
   ],
+  sheet: ["drawer", "modal", "button", "closebutton"],
   skeleton: ["card", "avatar"],
   slider: ["label", "form", "description"],
   spinner: [],

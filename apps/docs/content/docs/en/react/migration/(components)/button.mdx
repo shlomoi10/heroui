@@ -71,7 +71,7 @@ This means v3 buttons will be narrower than v2 buttons when they have short text
 | v2 Prop | v3 Location | Notes |
 |---------|-------------|-------|
 | `isLoading` | `Button` | Renamed to `isPending` |
-| `isIconOnly` | `Button` | Still available in v3 — renders a square button with only an icon |
+| `isIconOnly` | `Button` | Still available in v3: renders a square button with only an icon |
 | `color` | - | Removed (variants handle styling) |
 | `radius` | - | Removed (use Tailwind e.g. `rounded-lg`) |
 | `startContent`, `endContent` | - | Place icons as children |
@@ -130,10 +130,10 @@ The `isIconOnly` prop is available in both v2 and v3. It renders a square button
 <Tabs items={["v2", "v3"]}>
   <Tab value="v2">
     ```tsx
-    <Button isIconOnly color="danger" variant="flat">
+    <Button isIconOnly aria-label="Like" color="danger" variant="flat">
       <HeartIcon />
     </Button>
-    <Button isIconOnly color="primary" variant="bordered" size="sm">
+    <Button isIconOnly aria-label="Search" color="primary" variant="bordered" size="sm">
       <SearchIcon />
     </Button>
     ```
@@ -142,10 +142,10 @@ The `isIconOnly` prop is available in both v2 and v3. It renders a square button
     ```tsx
     import { Icon } from "@iconify/react";
 
-    <Button isIconOnly variant="danger-soft">
+    <Button isIconOnly aria-label="Like" variant="danger-soft">
       <Icon icon="gravity-ui:heart" />
     </Button>
-    <Button isIconOnly variant="secondary" size="sm">
+    <Button isIconOnly aria-label="Search" variant="secondary" size="sm">
       <Icon icon="gravity-ui:magnifier" />
     </Button>
     ```
@@ -254,7 +254,7 @@ The `isIconOnly` prop is available in both v2 and v3. It renders a square button
 <Tabs items={["v2", "v3"]}>
   <Tab value="v2">
     ```tsx
-    <Button isIconOnly color="danger">
+    <Button isIconOnly aria-label="Like" color="danger">
       <HeartIcon />
     </Button>
     ```
@@ -263,7 +263,7 @@ The `isIconOnly` prop is available in both v2 and v3. It renders a square button
     ```tsx
     import { Icon } from "@iconify/react";
 
-    <Button isIconOnly variant="danger">
+    <Button isIconOnly aria-label="Like" variant="danger">
       <Icon icon="gravity-ui:heart" />
     </Button>
     ```
@@ -345,7 +345,7 @@ Available render props:
 2. **Variants Changed**: New variant system (`primary`, `secondary`, `tertiary`, `outline`, `ghost`, `danger`, `danger-soft`)
 3. **`danger-soft` Variant**: New in v3, replaces v2's `color="danger" variant="flat"` pattern
 4. **isLoading → isPending**: Loading prop renamed
-5. **isIconOnly**: Still supported in v3 — renders a square button for icon-only use
+5. **isIconOnly**: Still supported in v3 - renders a square button for icon-only use
 6. **Default Width Changed**: Buttons now use `w-fit` instead of minimum widths - add `min-w-*` classes to match v2 behavior
 7. **Icons**: `startContent`/`endContent` removed - place icons as children
 8. **Loading Spinner**: Must handle spinner manually with render props

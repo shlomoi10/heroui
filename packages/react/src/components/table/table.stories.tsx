@@ -269,7 +269,7 @@ function DefaultTableTemplate({variant = "primary"}: {variant?: "primary" | "sec
             onSortChange={setSortDescriptor}
           >
             <Table.Header>
-              <Table.Column className="pr-0">
+              <Table.Column className="pe-0">
                 <Checkbox aria-label="Select all" slot="selection">
                   <Checkbox.Content>
                     <Checkbox.Control>
@@ -311,7 +311,7 @@ function DefaultTableTemplate({variant = "primary"}: {variant?: "primary" | "sec
             <Table.Body>
               {pagination.paginatedItems.map((user) => (
                 <Table.Row key={user.id} id={user.id}>
-                  <Table.Cell className="pr-0">
+                  <Table.Cell className="pe-0">
                     <Checkbox
                       aria-label={`Select ${user.name}`}
                       slot="selection"
@@ -327,7 +327,7 @@ function DefaultTableTemplate({variant = "primary"}: {variant?: "primary" | "sec
                   <Table.Cell className="font-medium">
                     <div className="flex items-center gap-2">
                       #{user.id.toString()}{" "}
-                      <Button isIconOnly size="sm" variant="ghost">
+                      <Button isIconOnly aria-label="Copy user ID" size="sm" variant="ghost">
                         <Icon className="size-4 text-muted" icon="gravity-ui:copy" />
                       </Button>
                     </div>
@@ -335,7 +335,7 @@ function DefaultTableTemplate({variant = "primary"}: {variant?: "primary" | "sec
                   <Table.Cell>
                     <div className="flex items-center gap-3">
                       <Avatar size="sm">
-                        <Avatar.Image src={user.image_url} />
+                        <Avatar.Image alt="" src={user.image_url} />
                         <Avatar.Fallback>
                           {user.name
                             .split(" ")
@@ -357,13 +357,13 @@ function DefaultTableTemplate({variant = "primary"}: {variant?: "primary" | "sec
                   </Table.Cell>
                   <Table.Cell>
                     <div className="flex items-center gap-1">
-                      <Button isIconOnly size="sm" variant="tertiary">
+                      <Button isIconOnly aria-label="View details" size="sm" variant="tertiary">
                         <Icon className="size-4" icon="gravity-ui:eye" />
                       </Button>
-                      <Button isIconOnly size="sm" variant="tertiary">
+                      <Button isIconOnly aria-label="Edit" size="sm" variant="tertiary">
                         <Icon className="size-4" icon="gravity-ui:pencil" />
                       </Button>
-                      <Button isIconOnly size="sm" variant="danger-soft">
+                      <Button isIconOnly aria-label="Delete" size="sm" variant="danger-soft">
                         <Icon className="size-4" icon="gravity-ui:trash-bin" />
                       </Button>
                     </div>
@@ -768,7 +768,7 @@ export const Virtualization: Story = {
           <Table.ScrollContainer>
             <Table.Content
               aria-label="Virtualized table with 1000 rows"
-              className="h-[500px] min-w-[700px] overflow-auto scrollbar"
+              className="h-[500px] min-w-[700px] scrollbar overflow-auto"
             >
               <Table.Header className="h-full w-full">
                 <Table.Column isRowHeader id="name" minWidth={160}>
@@ -861,7 +861,7 @@ export const ExpandableRows: Story = {
                       icon="gravity-ui:chevron-right"
                       className={cn(
                         "size-4 text-muted transition-transform duration-150",
-                        isExpanded ? "rotate-90" : "",
+                        isExpanded ? "rotate-90" : "rtl:rotate-180",
                       )}
                     />
                   </Button>

@@ -7,10 +7,10 @@ links:
   tailwind: theme
 ---
 
-HeroUI uses CSS variables and [BEM](https://getbem.com/) classes for theming. Customize everything from colors to component styles using standard CSS.
+HeroUI uses CSS variables and [BEM](https://bem.info/en/methodology/) classes for theming. Customize everything from colors to component styles using standard CSS.
 
 <Callout type="info">
-  **Want to create your own theme?** Try the [Theme Builder](/themes) to visually customize colors, radius, fonts, and more — then export the CSS to use in your project.
+  **Want to create your own theme?** Try the [Theme Builder](/themes) to visually customize colors, radius, fonts, and more - then export the CSS to use in your project.
 </Callout>
 
 ## How It Works
@@ -108,9 +108,9 @@ export function ThemeSwitch() {
 }
 ```
 
-> **Note**: See [Colors](/docs/handbook/colors) for the complete color palette and visual reference.
+> **Note**: See [Colors](/docs/react/getting-started/colors) for the complete color palette and visual reference.
 
-> **Dark mode**: For a complete setup guide with `next-themes` and HeroUI's `useTheme` hook, see [Dark Mode](/docs/handbook/dark-mode).
+> **Dark mode**: For a complete setup guide with `next-themes` and HeroUI's `useTheme` hook, see [Dark Mode](/docs/react/getting-started/dark-mode).
 
 **Create your own theme:**
 
@@ -194,13 +194,9 @@ export function ThemeSwitch() {
       --link: var(--accent);
 
       /* Shadows */
-      --surface-shadow:
-        0 2px 4px 0 rgba(0, 0, 0, 0.04), 0 1px 2px 0 rgba(0, 0, 0, 0.06),
-        0 0 1px 0 rgba(0, 0, 0, 0.06);
+      --surface-shadow: 0 0 0 1px rgba(0, 0, 0, 0.04), 0 1px 2px 0 rgba(0, 0, 0, 0.04);
       --overlay-shadow: 0 4px 16px 0 rgba(24, 24, 27, 0.08), 0 8px 24px 0 rgba(24, 24, 27, 0.09);
-      --field-shadow:
-        0 2px 4px 0 rgba(0, 0, 0, 0.04), 0 1px 2px 0 rgba(0, 0, 0, 0.06),
-        0 0 1px 0 rgba(0, 0, 0, 0.06);
+      --field-shadow: 0 0 0 1px rgba(0, 0, 0, 0.04), 0 1px 2px 0 rgba(0, 0, 0, 0.04);
 
       /* Skeleton Default Global Animation */
       --skeleton-animation: shimmer; /* Possible values: shimmer, pulse, none */
@@ -267,9 +263,9 @@ export function ThemeSwitch() {
       --link: var(--accent);
 
       /* Shadows */
-      --surface-shadow: 0 0 0 0 transparent inset;
+      --surface-shadow: 0 0 0 1px rgba(255, 255, 255, 0.14), 0 1px 2px 0 rgba(0, 0, 0, 0.4);
       --overlay-shadow: 0 0 0 0 transparent inset;
-      --field-shadow: 0 0 0 0 transparent inset;
+      --field-shadow: 0 0 0 1px rgba(255, 255, 255, 0.14), 0 1px 2px 0 rgba(0, 0, 0, 0.4);
     }
 }
 `}
@@ -321,9 +317,9 @@ Apply your theme:
 }
 ```
 
-> **Note**: See [Styling](/docs/handbook/styling) for the complete styling reference.
+> **Note**: See [Styling](/docs/react/getting-started/styling) for the complete styling reference.
 
-**Find component classes:** Each component docs page lists all available classes (base classes, modifiers, elements, states). Example: [Button classes](/docs/components/button#css-classes)
+**Find component classes:** Each component docs page lists all available classes (base classes, modifiers, elements, states). Example: [Button classes](/docs/react/components/button#css-classes)
 
 ## Import Strategies
 
@@ -416,15 +412,15 @@ Now use it in your components:
 
 HeroUI defines three types of variables in [`variables.css`](https://github.com/heroui-inc/heroui/blob/v3/packages/styles/themes/default/variables.css):
 
-1. **Base Variables** — Non-changing values like `--white`, `--black`, spacing, and typography
-2. **Theme Variables** — Colors that change between light/dark themes, plus scrollbar tokens (`--scrollbar-thumb`, `--scrollbar-width`, etc.)
-3. **Calculated Variables** — Hover states, soft variants, and border/separator levels (the **Calculated Colors** block in each light/dark theme, using `color-mix()`)
+1. **Base Variables**: Non-changing values like `--white`, `--black`, spacing, and typography
+2. **Theme Variables**: Colors that change between light/dark themes, plus scrollbar tokens (`--scrollbar-thumb`, `--scrollbar-width`, etc.)
+3. **Calculated Variables**: Hover states, soft variants, and border/separator levels (the **Calculated Colors** block in each light/dark theme, using `color-mix()`)
 
-For a complete reference, see: [Colors Documentation](/docs/handbook/colors), [Default Theme Variables](https://github.com/heroui-inc/heroui/blob/v3/packages/styles/themes/default/variables.css), [Shared Theme Utilities](https://github.com/heroui-inc/heroui/blob/v3/packages/styles/themes/shared/theme.css)
+For a complete reference, see: [Colors Documentation](/docs/react/getting-started/colors), [Default Theme Variables](https://github.com/heroui-inc/heroui/blob/v3/packages/styles/themes/default/variables.css), [Shared Theme Utilities](https://github.com/heroui-inc/heroui/blob/v3/packages/styles/themes/shared/theme.css)
 
 **Tailwind theme bridge (`@theme inline`):**
 
-[`themes/shared/theme.css`](https://github.com/heroui-inc/heroui/blob/v3/packages/styles/themes/shared/theme.css) maps semantic variables to Tailwind tokens (`--color-*`, `--radius-*`, `--ease-*`). Calculated colors reference underlying vars (e.g. `--surface-hover`, `--accent-soft`) from `variables.css` — they are not inlined with `color-mix()` in this file:
+[`themes/shared/theme.css`](https://github.com/heroui-inc/heroui/blob/v3/packages/styles/themes/shared/theme.css) maps semantic variables to Tailwind tokens (`--color-*`, `--radius-*`, `--ease-*`). Calculated colors reference underlying vars (e.g. `--surface-hover`, `--accent-soft`) from `variables.css` - they are not inlined with `color-mix()` in this file:
 <CollapsibleCode lang="css" code={`  @theme inline {
     --color-background: var(--background);
     --color-foreground: var(--foreground);
@@ -502,6 +498,10 @@ For a complete reference, see: [Colors Documentation](/docs/handbook/colors), [D
     --color-default-soft: var(--default-soft);
     --color-default-soft-foreground: var(--default-soft-foreground);
     --color-default-soft-hover: var(--default-soft-hover);
+
+    /* Fill Colors */
+    --color-fill: var(--fill);
+    --color-fill-hover: var(--fill-hover);
 
     --color-accent-soft: var(--accent-soft);
     --color-accent-soft-foreground: var(--accent-soft-foreground);
@@ -596,11 +596,13 @@ For a complete reference, see: [Colors Documentation](/docs/handbook/colors), [D
 
 Form controls rely on `--field-*` theme variables. Hover, focus, and border variants are defined under **Calculated Colors** in `variables.css` and mapped to Tailwind in `theme.css` (e.g. `--color-field-hover: var(--field-hover)`). Override `--field-background`, `--field-hover`, and related tokens in your theme to restyle inputs, checkboxes, radios, and OTP slots without affecting surfaces like buttons or cards.
 
+The `secondary` variant of each field and the Tabs track use `--fill` instead: `--foreground` at low opacity. Because it is translucent, it keeps the same contrast on `--background` and inside cards, so the same variant works in both places. Override `--fill` and `--fill-hover` to make these insets stronger or softer.
+
 ## Scrollbars
 
-HeroUI applies a shared scrollbar style to component scroll areas (tables, popovers, drawers, and similar). Scrollbars use standard CSS properties (`scrollbar-width`, `scrollbar-color`, `scrollbar-gutter`) — no `::-webkit-scrollbar` overrides.
+HeroUI applies a shared scrollbar style to component scroll areas (tables, popovers, drawers, and similar). Scrollbars use standard CSS properties (`scrollbar-width`, `scrollbar-color`, `scrollbar-gutter`): no `::-webkit-scrollbar` overrides.
 
-**Modes** — set `data-scrollbar` on `<html>`, a component root, or a scroll slot:
+**Modes**: set `data-scrollbar` on `<html>`, a component root, or a scroll slot:
 
 | Mode | `data-scrollbar` | Behavior |
 |------|------------------|----------|
@@ -623,7 +625,7 @@ HeroUI applies a shared scrollbar style to component scroll areas (tables, popov
 </div>
 ```
 
-**Theme variables** — defined in light and dark theme blocks in [`variables.css`](https://github.com/heroui-inc/heroui/blob/v3/packages/styles/themes/default/variables.css):
+**Theme variables**: defined in light and dark theme blocks in [`variables.css`](https://github.com/heroui-inc/heroui/blob/v3/packages/styles/themes/default/variables.css):
 
 | Variable | Description |
 |----------|-------------|
@@ -644,7 +646,7 @@ HeroUI applies a shared scrollbar style to component scroll areas (tables, popov
 }
 ```
 
-**Per scroll slot** — pass `data-scrollbar` on a component or override tokens on a wrapper:
+**Per scroll slot**: pass `data-scrollbar` on a component or override tokens on a wrapper:
 
 ```tsx
 <Table data-scrollbar="default">
@@ -656,7 +658,7 @@ HeroUI applies a shared scrollbar style to component scroll areas (tables, popov
 <Calendar.YearPickerGrid data-scrollbar="none" />
 ```
 
-**Custom overflow areas** — use the `scrollbar`, `scrollbar-thin`, `scrollbar-default`, or `scrollbar-none` utilities from `@heroui/styles` on your own elements. See [Styling](/docs/handbook/styling) for class-based overrides.
+**Custom overflow areas**: use the `scrollbar`, `scrollbar-thin`, `scrollbar-default`, or `scrollbar-none` utilities from `@heroui/styles` on your own elements. See [Styling](/docs/react/getting-started/styling) for class-based overrides.
 
 > **Note**: Some components hide scrollbars by default (date picker popovers, color picker, secondary tabs). Nested scroll slots (e.g. the calendar year picker inside a date picker) keep HeroUI scrollbars because `scrollbar-none` only affects the element it is applied to, not descendants using `@apply scrollbar`.
 
@@ -668,7 +670,7 @@ By default, HeroUI uses accessible soft foreground colors that mix the semantic 
 <html data-vibrant-palette="true">
 ```
 
-This switches all `*-soft-foreground` variables (accent, success, warning, danger) to use 92% of the semantic color with only 8% foreground mixed in — closer to the raw color but with a slight contrast boost.
+This switches all `*-soft-foreground` variables (accent, success, warning, danger) to use 92% of the semantic color with only 8% foreground mixed in: closer to the raw color but with a slight contrast boost.
 
 | Mode | Accessible (default) | Vibrant |
 |------|----------------------|---------|
@@ -682,8 +684,8 @@ You can also enable vibrant palette in the [Theme Builder](/themes) via the "Vib
 
 ## Resources
 
-- [Colors Documentation](/docs/handbook/colors)
-- [Styling Guide](/docs/handbook/styling)
+- [Colors Documentation](/docs/react/getting-started/colors)
+- [Styling Guide](/docs/react/getting-started/styling)
 - [Tailwind CSS v4 Theming](https://tailwindcss.com/docs/theme)
-- [BEM Methodology](https://getbem.com/)
+- [BEM Methodology](https://bem.info/en/methodology/)
 - [OKLCH Color Tool](https://oklch.com)

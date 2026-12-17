@@ -11,7 +11,9 @@ github:
 
 本次发布新增三个组件：[Badge](/docs/components/badge)、[Pagination](/docs/components/pagination) 与 [Table](/docs/components/table)，并为 [DateField](/docs/components/date-field) 与 [TimeField](/docs/components/time-field) 提供了新的 `InputContainer` 组合 API。
 
-⚠️ **破坏性变更**：TextField 的 CSS 类已从 `.text-field` 重命名为 `.textfield`。
+<Callout type="warning">
+  **破坏性变更**：TextField 的 CSS 类已从 `.text-field` 重命名为 `.textfield`。
+</Callout>
 
 <DocsImage
   src="https://heroui-assets.nyc3.cdn.digitaloceanspaces.com/docs/versions/beta-8-light@2x.jpg"
@@ -132,10 +134,10 @@ github:
 ```
 
 <ComponentPreview
-  name="date-range-picker-input-container"
+  name="release-date-range-picker-input-container"
 />
 
-## ⚠️ 破坏性变更
+## 破坏性变更
 
 ### TextField 类名 + 路径重命名
 
@@ -157,7 +159,7 @@ github:
 ## Bug 修复
 
 - 通过将 `isRequired` 转化为 `data-required`，为 **DatePicker** 与 **DateRangePicker** 补齐了必填状态的红色星号行为（[#6270](https://github.com/heroui-inc/heroui/pull/6270)）
-- 修复了 **Autocomplete** 与 **Select** 中触发器无效状态样式缺失的问题——将 invalid 样式限定在根状态范围内（[#6270](https://github.com/heroui-inc/heroui/pull/6270)）
+- 修复了 **Autocomplete** 与 **Select** 中触发器无效状态样式缺失的问题：将 invalid 样式限定在根状态范围内（[#6270](https://github.com/heroui-inc/heroui/pull/6270)）
 - 更新了 TextField 的文档与演示引用，使其指向新的 `textfield-*` demo key 以及对应的源码 / 样式路径（[#6270](https://github.com/heroui-inc/heroui/pull/6270)）
 
 ## 链接

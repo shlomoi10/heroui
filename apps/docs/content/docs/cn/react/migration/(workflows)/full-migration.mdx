@@ -20,12 +20,14 @@ AI 助手可以协助迁移。你可以使用 [迁移 MCP 服务器](/docs/react
 1. **准备阶段**：迁移所有组件代码，同时仍依赖 v2 依赖项（代码将被破坏）
 2. **切换阶段**：将依赖项更新到 v3 并修复任何剩余问题
 
-**⚠️ 关键：不要构建来检查迁移过程中的错误**
+<Callout type="warning">
+  **关键：不要构建来检查迁移过程中的错误**
 
-- 使用**类型检查**（例如，`tsc --noEmit`) 如果可以检查 TypeScript 错误
-- 使用**lint**（例如，`eslint`, `biome check`) 如果可以检查代码质量
-- **不要**运行构建命令（例如，`npm run build`, `next build`, `vite build`)
-- **请勿** 在迁移期间尝试启动/运行项目
+  - 使用**类型检查**（例如，`tsc --noEmit`) 如果可以检查 TypeScript 错误
+  - 使用**lint**（例如，`eslint`, `biome check`) 如果可以检查代码质量
+  - **不要**运行构建命令（例如，`npm run build`, `next build`, `vite build`)
+  - **请勿** 在迁移期间尝试启动/运行项目
+</Callout>
 
 ## 分步迁移指南
 
@@ -330,7 +332,7 @@ type MyButtonProps = ButtonProps & {
 - 迁移组件 API、props 和结构
 - 更新复合组件模式（复选框、单选、开关、卡片、模态等）
 - 更新组组件（ButtonGroup、CheckboxGroup、RadioGroup）
-- 处理已移除组件（**Code**、**Image**、**Navbar**、**Ripple**、**Snippet**、**Spacer**、**User**）——替换为原生 HTML 或自定义实现
+- 处理已移除组件（**Code**、**Image**、**Navbar**、**Ripple**、**Snippet**、**Spacer**、**User**）：替换为原生 HTML 或自定义实现
 - 处理进行中/计划中的组件 - 替换为 HTML 元素，直到 v3 组件可用
 
 </section>
@@ -379,7 +381,7 @@ v3 使用 CSS 变量。在 CSS 中覆盖它们：
 }
 ```
 
-检查[主题文档](/docs/react/getting-started/handbook/theming)获取可用的 CSS 变量。
+检查[主题文档](/docs/react/getting-started/theming)获取可用的 CSS 变量。
 
 这是在继续样式迁移之前暂停并验证组件功能的好时机。
 
@@ -470,7 +472,7 @@ v3 使用 CSS 变量。在 CSS 中覆盖它们：
 - 更新复合组件模式（复选框、单选、开关、卡片、模态等）
 - 更新组组件（ButtonGroup、CheckboxGroup、RadioGroup）
 - 更新 TypeScript 类型引用（如果使用组件类型）
-- 处理已移除组件（**Code**、**Image**、**Navbar**、**Ripple**、**Snippet**、**Spacer**、**User**）——替换为原生 HTML 或自定义实现
+- 处理已移除组件（**Code**、**Image**、**Navbar**、**Ripple**、**Snippet**、**Spacer**、**User**）：替换为原生 HTML 或自定义实现
 - 处理进行中/计划中的组件 - 替换为 HTML 元素，直到 v3 组件可用
 - 考虑使用`asChild`灵活构图的属性
 - **在进行钩子迁移之前验证组件功能**
@@ -505,5 +507,5 @@ v3 使用 CSS 变量。在 CSS 中覆盖它们：
 
 1. 回顾[v3 组件文档](/docs/react/components)
 2. 探索 v3 中可用的新组件
-3. 查看[样式指南](/docs/react/getting-started/handbook/styling)
-4. 了解[构图模式](/docs/react/getting-started/handbook/composition)
+3. 查看[样式指南](/docs/react/getting-started/styling)
+4. 了解[构图模式](/docs/react/getting-started/composition)

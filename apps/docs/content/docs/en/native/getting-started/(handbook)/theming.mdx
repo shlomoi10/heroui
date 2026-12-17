@@ -110,6 +110,10 @@ Create multiple themes using Uniwind's variant system. For complete custom theme
       --default: oklch(0.94 0.018 230);
       --default-foreground: oklch(0.4 0.05 230);
 
+      /* Fill: translucent inset for tab tracks and secondary fields */
+      --fill: color-mix(in oklab, var(--foreground) 4.5%, transparent);
+      --fill-hover: color-mix(in oklab, var(--foreground) 7%, transparent);
+
       /* Accent */
       --accent: oklch(0.6 0.2 230);
       --accent-foreground: oklch(0.98 0.005 230);
@@ -141,15 +145,11 @@ Create multiple themes using Uniwind's variant system. For complete custom theme
       --link: oklch(0.62 0.17 230);
 
       /* Shadows */
-      --surface-shadow:
-        0 2px 4px 0 rgba(0, 0, 0, 0.04), 0 1px 2px 0 rgba(0, 0, 0, 0.06),
-        0 0 1px 0 rgba(0, 0, 0, 0.06);
+      --surface-shadow: 0 0 0 1px rgba(0, 0, 0, 0.04), 0 1px 2px 0 rgba(0, 0, 0, 0.04);
       --overlay-shadow:
         0 2px 8px 0 rgba(0, 0, 0, 0.02), 0 -6px 12px 0 rgba(0, 0, 0, 0.01),
         0 14px 28px 0 rgba(0, 0, 0, 0.03);
-      --field-shadow:
-        0 2px 4px 0 rgba(0, 0, 0, 0.04), 0 1px 2px 0 rgba(0, 0, 0, 0.06),
-        0 0 1px 0 rgba(0, 0, 0, 0.06);
+      --field-shadow: 0 0 0 1px rgba(0, 0, 0, 0.04), 0 1px 2px 0 rgba(0, 0, 0, 0.04);
     }
 
     @variant ocean-dark {
@@ -176,6 +176,10 @@ Create multiple themes using Uniwind's variant system. For complete custom theme
 
       --default: oklch(0.25 0.05 230);
       --default-foreground: oklch(0.88 0.018 230);
+
+      /* Fill: translucent inset for tab tracks and secondary fields */
+      --fill: color-mix(in oklab, var(--foreground) 9%, transparent);
+      --fill-hover: color-mix(in oklab, var(--foreground) 12%, transparent);
 
       /* Accent */
       --accent: oklch(0.72 0.21 230);
@@ -208,9 +212,9 @@ Create multiple themes using Uniwind's variant system. For complete custom theme
       --link: oklch(0.75 0.18 230);
 
       /* Shadows */
-      --surface-shadow: 0 0 0 0 transparent inset; /* No shadow on dark mode */
+      --surface-shadow: 0 0 0 1px rgba(255, 255, 255, 0.14), 0 1px 2px 0 rgba(0, 0, 0, 0.4);
       --overlay-shadow: 0 0 1px 0 rgba(255, 255, 255, 0.3) inset;
-      --field-shadow: 0 0 0 0 transparent inset; /* Transparent shadow to allow ring utilities to work */
+      --field-shadow: 0 0 0 1px rgba(255, 255, 255, 0.14), 0 1px 2px 0 rgba(0, 0, 0, 0.4);
     }
   }
 }
@@ -326,6 +330,7 @@ After loading the fonts, override the font CSS variables in your `global.css` fi
   --font-normal: 'YourFont-400Regular';
   --font-medium: 'YourFont-500Medium';
   --font-semibold: 'YourFont-600SemiBold';
+  --font-bold: 'YourFont-700Bold';
 }
 ```
 
@@ -333,13 +338,22 @@ After loading the fonts, override the font CSS variables in your `global.css` fi
 
 All HeroUI Native components automatically use these font variables, ensuring consistent typography throughout your app.
 
+### How Font Weights Resolve
+
+Components request weights through the `font-normal`, `font-medium`, `font-semibold` and `font-bold` utilities, which resolve differently depending on whether you define the variables above:
+
+- **Custom fonts defined**: a weight selects the matching family, so `--font-semibold` must point at a face that is already semibold. No numeric `font-weight` is applied, because pairing one with a single-weight face makes iOS pick the heaviest face in the family.
+- **No custom fonts**: the same weight applies a numeric `font-weight` to the system font.
+
+**Define all four variables if you define any of them.** The two modes are resolved per weight, so a weight with no variable falls back to a numeric weight on the platform font while the others keep your custom family. Besides mixing typefaces, that combination can make iOS render text with the heaviest face of your family, because pairing a numeric weight with a single-weight face is exactly the case iOS resolves incorrectly.
+
 ## Variables Reference
 
 HeroUI defines three types of variables:
 
-1. **Base Variables** — Non-changing values like `--white`, `--black`
-2. **Theme Variables** — Colors that change between light/dark themes
-3. **Calculated Variables** — Automatically generated hover (pressed) states and size variants
+1. **Base Variables**: Non-changing values like `--white`, `--black`
+2. **Theme Variables**: Colors that change between light/dark themes
+3. **Calculated Variables**: Automatically generated hover (pressed) states and size variants
 
 For a complete reference, see: [Colors Documentation](/docs/native/getting-started/colors), [Default Theme Variables](https://github.com/heroui-inc/heroui-native/blob/main/src/styles/variables.css), [Shared Theme Utilities](https://github.com/heroui-inc/heroui-native/blob/main/src/styles/theme.css)
 
@@ -424,6 +438,10 @@ We use Tailwind's `@theme` directive to automatically create calculated variable
   --color-field-border-hover: color-mix(in oklab, var(--field-border, var(--border)) 88%, var(--field-foreground, var(--foreground)) 10%);
   --color-field-border-focus: color-mix(in oklab, var(--field-border, var(--border)) 74%, var(--field-foreground, var(--foreground)) 22%);
 
+  /* Fill Colors */
+  --color-fill: var(--fill);
+  --color-fill-hover: var(--fill-hover);
+
   /* Soft Colors */
   --color-accent-soft: color-mix(in oklab, var(--accent) 15%, transparent);
   --color-accent-soft-foreground: var(--accent);
@@ -467,6 +485,8 @@ We use Tailwind's `@theme` directive to automatically create calculated variable
 
 Form controls now rely on the `--field-*` variables and their calculated hover/focus variants. Update them in your theme to restyle inputs, checkboxes, radios, and OTP slots without impacting surfaces like buttons or cards.
 
+The `secondary` variant of Input and InputOTP (and fields built on Input, like TextArea and SearchField) and the Tabs track use `--fill` instead: `--foreground` at low opacity. Because it is translucent, it keeps the same contrast on `--background` and inside cards, so the same variant works in both places. Override `--fill` and `--fill-hover` to make these insets stronger or softer. Custom themes must define both, like every other theme variable.
+
 ## Vibrant Palette
 
 By default, HeroUI Native uses accessible soft foreground colors that mix the semantic color with the foreground for better contrast on soft backgrounds. If you prefer more saturated, vibrant soft foreground colors, import the optional `heroui-native/styles/vibrant` stylesheet alongside the base styles:
@@ -477,7 +497,7 @@ By default, HeroUI Native uses accessible soft foreground colors that mix the se
 @import "heroui-native/styles/vibrant"; /* [!code highlight] */
 ```
 
-This switches all `*-soft-foreground` variables (accent, success, warning, danger) to use 92% of the semantic color with only 8% foreground mixed in — closer to the raw color but with a slight contrast boost. Components such as [Alert](/docs/native/components/alert), [Avatar](/docs/native/components/avatar), [Button](/docs/native/components/button), [Chip](/docs/native/components/chip), and [Toast](/docs/native/components/toast) automatically pick up the new soft foreground colors on their soft variants — no component prop changes are required.
+This switches all `*-soft-foreground` variables (accent, success, warning, danger) to use 92% of the semantic color with only 8% foreground mixed in: closer to the raw color but with a slight contrast boost. Components such as [Alert](/docs/native/components/alert), [Avatar](/docs/native/components/avatar), [Button](/docs/native/components/button), [Chip](/docs/native/components/chip), and [Toast](/docs/native/components/toast) automatically pick up the new soft foreground colors on their soft variants: no component prop changes are required.
 
 | Mode | Accessible (default) | Vibrant |
 |------|----------------------|---------|

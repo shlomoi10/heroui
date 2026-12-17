@@ -9,17 +9,11 @@ links:
   figma: true
 ---
 
-## Import
-
-```tsx
-import { TextField } from '@heroui/react';
-```
-
-### Usage
+## Usage
 
 <ComponentPreview name="textfield-basic" />
 
-### Anatomy
+## Anatomy
 
 ```tsx
 import {TextField, Label, Input, Description, FieldError} from '@heroui/react';
@@ -35,7 +29,15 @@ export default () => (
 ```
 
 >  **TextField** combines label, input, description, and error into a single accessible component.
-For standalone inputs, use **[Input](/docs/components/input)** or **[TextArea](/docs/components/textarea)**.
+For standalone inputs, use **[Input](/docs/react/components/input)** or **[TextArea](/docs/react/components/text-area)**.
+
+## Examples
+
+### In Surface
+
+When used inside a [Surface](/docs/react/components/surface) component, use `variant="secondary"` on Input or TextArea components to apply the lower emphasis variant suitable for surface backgrounds.
+
+<ComponentPreview name="textfield-on-surface" />
 
 ### With Description
 
@@ -44,6 +46,14 @@ For standalone inputs, use **[Input](/docs/components/input)** or **[TextArea](/
 ### Required Field
 
 <ComponentPreview name="textfield-required" />
+
+### Disabled State
+
+<ComponentPreview name="textfield-disabled" />
+
+### Full Width
+
+<ComponentPreview name="textfield-full-width" />
 
 ### Validation
 
@@ -61,13 +71,9 @@ Control the value to synchronize counters, previews, or formatting.
 
 <ComponentPreview name="textfield-with-error" />
 
-### Disabled State
-
-<ComponentPreview name="textfield-disabled" />
-
 ### TextArea
 
-Use [TextArea](/docs/components/textarea) instead of [Input](/docs/components/input) for multiline content.
+Use [TextArea](/docs/react/components/text-area) instead of [Input](/docs/react/components/input) for multiline content.
 
 <ComponentPreview name="textfield-textarea" />
 
@@ -75,49 +81,19 @@ Use [TextArea](/docs/components/textarea) instead of [Input](/docs/components/in
 
 <ComponentPreview name="textfield-input-types" />
 
-### Full Width
-
-<ComponentPreview name="textfield-full-width" />
-
-### In Surface
-
-When used inside a [Surface](/docs/components/surface) component, use `variant="secondary"` on Input or TextArea components to apply the lower emphasis variant suitable for surface backgrounds.
-
-<ComponentPreview name="textfield-on-surface" />
-
-<RelatedComponents component="textfield" />
-
-<RelatedShowcases component="TextField" />
-
-### Custom Render Function
+### Render Function
 
 <ComponentPreview
-  name="textfield-custom-render-function"
+  name="textfield-render-function"
 />
 
-## Styling
+## Customization
 
-### Passing Tailwind CSS classes
+### Tailwind CSS
 
-```tsx
-import {TextField, Label, Input, Description} from '@heroui/react';
+<ComponentPreview name="text-field-custom-styles" />
 
-function CustomTextField() {
-  return (
-    <TextField className="gap-2 rounded-xl border border-border/60 bgsurface p-4 shadow-sm">
-      <Label className="text-sm font-semibold text-default-700">
-        Project name
-      </Label>
-      <Input className="rounded-lg border border-border/60 bgsurface px-3 py-2" />
-      <Description className="text-xs text-default-500">
-        Keep it short and memorable.
-      </Description>
-    </TextField>
-  );
-}
-```
-
-### Customizing the component classes
+### Global CSS
 
 TextField has minimal default styling. Override the `.textfield` class to customize the container styling.
 
@@ -140,11 +116,15 @@ TextField has minimal default styling. Override the `.textfield` class to custom
 }
 ```
 
+## Styling Reference
+
+HeroUI follows the [BEM](https://bem.info/en/methodology/) methodology to ensure component variants and states are reusable and easy to customize.
+
 ### CSS Classes
 
 - `.textfield` – Root container with minimal styling (`flex flex-col gap-1`)
 
-> **Note:** Child components ([Label](/docs/components/label), [Input](/docs/components/input), [TextArea](/docs/components/textarea), [Description](/docs/components/description), [FieldError](/docs/components/field-error)) have their own CSS classes and styling. See their respective documentation for customization options.
+> **Note:** Child components ([Label](/docs/react/components/label), [Input](/docs/react/components/input), [TextArea](/docs/react/components/text-area), [Description](/docs/react/components/description), [FieldError](/docs/react/components/field-error)) have their own CSS classes and styling. See their respective documentation for customization options.
 
 ### Interactive States
 
@@ -159,7 +139,7 @@ Additional attributes are available through render props (see TextFieldRenderPro
 
 ## API Reference
 
-### TextField Props
+### TextField
 
 TextField inherits all props from React Aria's [TextField](https://react-spectrum.adobe.com/react-aria/TextField.html) component.
 
@@ -236,7 +216,7 @@ Each of these components has its own props API. Use them directly within TextFie
 </TextField>
 ```
 
-### TextFieldRenderProps
+### Render Props
 
 When using render props with `className`, `style`, or `children`, these values are available:
 
@@ -249,3 +229,7 @@ When using render props with `className`, `style`, or `children`, these values a
 | `isFocused` | `boolean` | Whether the field is currently focused (DEPRECATED - use `isFocusWithin`). |
 | `isFocusWithin` | `boolean` | Whether any child element is focused. |
 | `isFocusVisible` | `boolean` | Whether focus is visible (keyboard navigation). |
+
+## Related Components
+
+<RelatedComponents component="textfield" />

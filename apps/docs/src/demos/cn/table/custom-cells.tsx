@@ -99,7 +99,7 @@ export function CustomCells() {
           onSortChange={setSortDescriptor}
         >
           <Table.Header>
-            <Table.Column className="pr-0">
+            <Table.Column className="pe-0">
               <Checkbox aria-label="全选" slot="selection">
                 <Checkbox.Content>
                   <Checkbox.Control>
@@ -141,7 +141,7 @@ export function CustomCells() {
           <Table.Body>
             {sortedUsers.map((user) => (
               <Table.Row key={user.id} id={user.id}>
-                <Table.Cell className="pr-0">
+                <Table.Cell className="pe-0">
                   <Checkbox aria-label={`选择 ${user.name}`} slot="selection" variant="secondary">
                     <Checkbox.Content>
                       <Checkbox.Control>
@@ -153,7 +153,7 @@ export function CustomCells() {
                 <Table.Cell className="font-medium">
                   <div className="flex items-center gap-2">
                     #{user.id.toString()}{" "}
-                    <Button isIconOnly size="sm" variant="ghost">
+                    <Button isIconOnly aria-label={`复制 ID #${user.id}`} size="sm" variant="ghost">
                       <Icon className="size-4 text-muted" icon="gravity-ui:copy" />
                     </Button>
                   </div>
@@ -183,13 +183,28 @@ export function CustomCells() {
                 </Table.Cell>
                 <Table.Cell>
                   <div className="flex items-center gap-1">
-                    <Button isIconOnly size="sm" variant="tertiary">
+                    <Button
+                      isIconOnly
+                      aria-label={`查看 ${user.name}`}
+                      size="sm"
+                      variant="tertiary"
+                    >
                       <Icon className="size-4" icon="gravity-ui:eye" />
                     </Button>
-                    <Button isIconOnly size="sm" variant="tertiary">
+                    <Button
+                      isIconOnly
+                      aria-label={`编辑 ${user.name}`}
+                      size="sm"
+                      variant="tertiary"
+                    >
                       <Icon className="size-4" icon="gravity-ui:pencil" />
                     </Button>
-                    <Button isIconOnly size="sm" variant="danger-soft">
+                    <Button
+                      isIconOnly
+                      aria-label={`删除 ${user.name}`}
+                      size="sm"
+                      variant="danger-soft"
+                    >
                       <Icon className="size-4" icon="gravity-ui:trash-bin" />
                     </Button>
                   </div>

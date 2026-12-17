@@ -5,19 +5,21 @@ import type {TooltipVariants} from "@heroui/styles";
 import type {ComponentPropsWithRef, ReactNode} from "react";
 
 import {tooltipVariants} from "@heroui/styles";
-import {mergeProps} from "@react-aria/utils";
 import React, {createContext, use, useRef} from "react";
+import {mergeProps} from "react-aria/mergeProps";
 import {useFocusable} from "react-aria/useFocusable";
 import {
   OverlayArrow,
   Tooltip as TooltipPrimitive,
   TooltipTrigger as TooltipTriggerPrimitive,
+  TooltipTriggerStateContext,
 } from "react-aria-components/Tooltip";
 
 import {useCSSVariable} from "../../hooks/use-css-variable";
-import {composeSlotClassName, composeTwRenderProps} from "../../utils/compose";
+import {composeSlotClassName, useResolvedClassName} from "../../utils/compose";
 import {parseCSSTime} from "../../utils/css";
 import {dom} from "../../utils/dom";
+import {resolveOverlayOpen, useOverlayExitHold} from "../../utils/use-overlay-exit-hold";
 
 /* -------------------------------------------------------------------------------------------------
  * Tooltip Context
@@ -29,16 +31,48 @@ type TooltipContext = {
 const TooltipContext = createContext<TooltipContext>({});
 
 /* -------------------------------------------------------------------------------------------------
+ * Tooltip Animation Scope
+ * -----------------------------------------------------------------------------------------------*/
+type TooltipAnimationScopeProps = {
+  children: ReactNode;
+  shouldSkipAnimation?: boolean;
+};
+
+// React Aria sets `shouldSkipAnimation` while its global warmup timer is active, which makes
+// `Tooltip` drop `data-entering` / `data-exiting` when one tooltip replaces another. HeroUI drives
+// both phases from CSS keyframes, so the flag is cleared for descendants to keep the fade on swap.
+const TooltipAnimationScope = ({children, shouldSkipAnimation}: TooltipAnimationScopeProps) => {
+  const state = use(TooltipTriggerStateContext);
+
+  if (!state || shouldSkipAnimation) return children;
+
+  return (
+    <TooltipTriggerStateContext value={{...state, shouldSkipAnimation: false}}>
+      {children}
+    </TooltipTriggerStateContext>
+  );
+};
+
+/* -------------------------------------------------------------------------------------------------
  * Tooltip Root
  * -----------------------------------------------------------------------------------------------*/
-type TooltipRootProps = ComponentPropsWithRef<typeof TooltipTriggerPrimitive>;
+type TooltipRootProps = ComponentPropsWithRef<typeof TooltipTriggerPrimitive> & {
+  /**
+   * Whether to let React Aria skip the enter and exit animations while its global warmup timer is
+   * active, i.e. when moving quickly from one tooltip to another.
+   *
+   * @default false
+   */
+  shouldSkipAnimation?: boolean;
+};
 
 const TooltipRoot = ({
   children,
   closeDelay,
   delay,
+  shouldSkipAnimation = false,
   ...props
-}: ComponentPropsWithRef<typeof TooltipTriggerPrimitive>) => {
+}: TooltipRootProps) => {
   const slots = React.useMemo(() => tooltipVariants(), []);
 
   const cssDelay = useCSSVariable("--tooltip-delay");
@@ -46,20 +80,25 @@ const TooltipRoot = ({
 
   const resolvedDelay = delay ?? parseCSSTime(cssDelay);
   const resolvedCloseDelay = closeDelay ?? parseCSSTime(cssCloseDelay);
+  const contextValue = React.useMemo(() => ({slots}), [slots]);
 
   return (
-    <TooltipContext value={{slots}}>
+    <TooltipContext value={contextValue}>
       <TooltipTriggerPrimitive
         closeDelay={resolvedCloseDelay}
         data-slot="tooltip-root"
         delay={resolvedDelay}
         {...props}
       >
-        {children}
+        <TooltipAnimationScope shouldSkipAnimation={shouldSkipAnimation}>
+          {children}
+        </TooltipAnimationScope>
       </TooltipTriggerPrimitive>
     </TooltipContext>
   );
 };
+
+TooltipRoot.displayName = "HeroUI.Tooltip";
 
 /* -------------------------------------------------------------------------------------------------
  * Tooltip Content
@@ -73,23 +112,40 @@ interface TooltipContentProps
 const TooltipContent = ({
   children,
   className,
+  defaultOpen,
+  isExiting: isExitingProp,
+  isOpen,
   offset: offsetProp,
+  ref,
   showArrow = false,
   ...props
 }: TooltipContentProps) => {
   const {slots} = use(TooltipContext);
   const offset = offsetProp ? offsetProp : showArrow ? 7 : 3;
+  const state = use(TooltipTriggerStateContext);
+  // HeroUI clears React Aria's warmup skip unless the caller opts in, so the hold
+  // follows that flag and does not force a close animation the caller turned off.
+  const {isExiting, ref: overlayRef} = useOverlayExitHold(
+    resolveOverlayOpen(isOpen, defaultOpen, state),
+    {enabled: !state?.shouldSkipAnimation, ref},
+  );
 
   return (
     <TooltipPrimitive
       {...props}
-      className={composeTwRenderProps(className, slots?.base())}
+      ref={overlayRef}
+      className={useResolvedClassName(className, slots?.base())}
+      defaultOpen={defaultOpen}
+      isExiting={isExiting || isExitingProp}
+      isOpen={isOpen}
       offset={offset}
     >
       {children}
     </TooltipPrimitive>
   );
 };
+
+TooltipContent.displayName = "HeroUI.Tooltip.Content";
 
 /* -------------------------------------------------------------------------------------------------
  * Tooltip Arrow
@@ -131,6 +187,8 @@ const TooltipArrow = ({children, className, ...props}: TooltipArrowProps) => {
   );
 };
 
+TooltipArrow.displayName = "HeroUI.Tooltip.Arrow";
+
 /* -------------------------------------------------------------------------------------------------
  * Tooltip Trigger
  * -----------------------------------------------------------------------------------------------*/
@@ -170,6 +228,8 @@ const TooltipTrigger = <E extends keyof React.JSX.IntrinsicElements = "div">({
     </dom.div>
   );
 };
+
+TooltipTrigger.displayName = "HeroUI.Tooltip.Trigger";
 
 /* -------------------------------------------------------------------------------------------------
  * Exports
